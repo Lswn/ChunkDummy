@@ -14,8 +14,18 @@ A **Minecraft Bedrock Edition** behavior pack + resource pack adding a craftable
 
 > Measured clarification: on this Windows client, **a `SimulatedPlayer` alone did not reliably keep a remote chunk loaded**. Direct remote spawning succeeded, but the tower sim reported `isChunkLoaded=false` and natural witch spawning stopped; restoring an invisible backing ticking area produced `chunkLoaded=true` and natural spawning resumed. 3.x removes the armor stand, not the required chunk loading.
 
+## Quick Download and Install
+
+**[Download ChunkDummy 3.0.0 (.mcaddon)](https://github.com/Lswn/ChunkDummy/releases/download/v3.0.0/ChunkDummy-3.0.0.mcaddon)** · [All releases](https://github.com/Lswn/ChunkDummy/releases)
+
+1. Download the `.mcaddon` and open it with Minecraft to import it; the file contains both the behavior pack and the resource pack.
+2. In your world, open Settings → Experiments and enable **Beta APIs** (the world will show an Experimental badge). Back up existing worlds first; old 1.x/2.x worlds migrate automatically the first time they load with 3.0.0.
+3. On the same settings page, activate both the ChunkDummy behavior pack and resource pack (the resource pack must be in the Active column), then fully exit and reopen the game.
+4. Requires Minecraft Bedrock 1.26.70+; tested on Windows 1.26.71. See [Installation](#installation) for details.
+
 ## Contents
 
+- [Quick Download and Install](#quick-download-and-install)
 - [Features and Recipes](#features-and-recipes)
 - [Player Guide](#player-guide)
 - [Installation](#installation)

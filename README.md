@@ -14,8 +14,18 @@
 
 > 实测说明：在这台 Windows 客户端上，**单独一个 `SimulatedPlayer` 没有可靠保持远距区块加载**。直接原地生成成功，但远处塔旁 `isChunkLoaded=false`、自然女巫生成停止；加回不可见的后台 ticking area 后才 `chunkLoaded=true` 并恢复自然生成。因此 3.x 去掉的是盔甲架，不是必要的区块加载。
 
+## 玩家快速下载与安装
+
+**[下载 ChunkDummy 3.0.0（.mcaddon）](https://github.com/Lswn/ChunkDummy/releases/download/v3.0.0/ChunkDummy-3.0.0.mcaddon)** · [查看 Releases](https://github.com/Lswn/ChunkDummy/releases)
+
+1. 下载 `.mcaddon`，用 Minecraft 打开并导入；这个文件同时包含行为包和资源包。
+2. 进入世界设置 → 实验，开启 **Beta APIs**（世界会显示“实验”标记）。已有世界建议先备份；旧 1.x/2.x 世界安装 3.0.0 后首次进入会自动迁移。
+3. 同一设置页启用 ChunkDummy 行为包和资源包（资源包要在“活跃”栏），完全退出游戏再重开。
+4. 需要 Minecraft 基岩版 1.26.70 或更高；已在 Windows 1.26.71 测试。详细步骤见[安装](#安装)。
+
 ## 目录
 
+- [玩家快速下载与安装](#玩家快速下载与安装)
 - [功能与配方](#功能与配方)
 - [玩家操作](#玩家操作)
 - [安装](#安装)
