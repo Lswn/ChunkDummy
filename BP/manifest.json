@@ -1,5 +1,12 @@
 {
   "format_version": 2,
+  "metadata": {
+    "authors": [
+      "Lswn"
+    ],
+    "license": "MIT",
+    "product_type": "addon"
+  },
   "header": {
     "name": "ChunkDummy 区块假人·行为包",
     "description": "区块假人3.0：右键直接放置官方SimulatedPlayer真实模拟玩家本人，不再放盔甲架；后台为每个模拟玩家保持必要的81区块常加载（实测客户端上模拟玩家不能独立维持远距加载）。查看器支持传送与删除。需要Beta APIs，最多保留最新6个。",

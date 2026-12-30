@@ -9,7 +9,7 @@ A **Minecraft Bedrock Edition** behavior pack + resource pack adding a craftable
 - Minimum engine: `min_engine_version = [1,26,70]`
 - Dependencies: `@minecraft/server 2.13.0-beta`, `@minecraft/server-ui 2.5.0-beta`, `@minecraft/server-gametest 1.0.0-beta`
 - **The world must enable the Beta APIs experiment** and will show an Experimental badge
-- Release: [dist/ChunkDummy-3.0.0.mcaddon](dist/ChunkDummy-3.0.0.mcaddon), 23,119 bytes, SHA-256 `d9da13a7d63b6488693d711e74a6143f00882b432c310d074a7afe447d407a48`
+- Release: [dist/ChunkDummy-3.0.0.mcaddon](dist/ChunkDummy-3.0.0.mcaddon), 23,937 bytes, SHA-256 `7a65aa667467b43b6eb4cb17cc3455c3f8af3b997e3d2c4c68c7c882aa770f17`
 - Release package is `DEBUG=false`; diagnostic output exists only in test copies
 
 > Measured clarification: on this Windows client, **a `SimulatedPlayer` alone did not reliably keep a remote chunk loaded**. Direct remote spawning succeeded, but the tower sim reported `isChunkLoaded=false` and natural witch spawning stopped; restoring an invisible backing ticking area produced `chunkLoaded=true` and natural spawning resumed. 3.x removes the armor stand, not the required chunk loading.
@@ -33,6 +33,7 @@ A **Minecraft Bedrock Edition** behavior pack + resource pack adding a craftable
 - [Old Versions and Legacy Source Archives](#old-versions-and-legacy-source-archives)
 - [Implementation](#implementation)
 - [Known Limitations](#known-limitations)
+- [License](#license)
 - [FAQ](#faq)
 
 ## Features and Recipes
@@ -210,6 +211,10 @@ ChunkDummy/
 - Missing RP causes raw/missing names/icons. Old pack versions or mismatched world references can show the red `item.chunkdummy:chunk_dummy` missing icon. Install complete3.0.0, enable RP as Active and fully restart.
 - Migration removes old dummy armor stands and substitutes simplayers; keep a world backup. Old versions include the rejected scripted witch compensation and should not be used as current.
 - Item artwork remains the old pixel art and does not imply an armor-stand entity is placed.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE). You are free to use, modify and redistribute it, including commercially, provided that the copyright notice and license notice are retained. The software is provided "as is", without warranty of any kind.
 
 ## FAQ
 

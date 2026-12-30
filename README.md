@@ -9,7 +9,7 @@
 - 最低引擎：`min_engine_version = [1,26,70]`
 - 依赖：`@minecraft/server 2.13.0-beta`、`@minecraft/server-ui 2.5.0-beta`、`@minecraft/server-gametest 1.0.0-beta`
 - **必须在世界中开启 Beta APIs 实验玩法**；世界会显示「实验」标记
-- 发布文件：[dist/ChunkDummy-3.0.0.mcaddon](dist/ChunkDummy-3.0.0.mcaddon)，23,119 字节，SHA-256 `d9da13a7d63b6488693d711e74a6143f00882b432c310d074a7afe447d407a48`
+- 发布文件：[dist/ChunkDummy-3.0.0.mcaddon](dist/ChunkDummy-3.0.0.mcaddon)，23,937 字节，SHA-256 `7a65aa667467b43b6eb4cb17cc3455c3f8af3b997e3d2c4c68c7c882aa770f17`
 - 发布包 `DEBUG=false`；调试诊断只在测试副本开启
 
 > 实测说明：在这台 Windows 客户端上，**单独一个 `SimulatedPlayer` 没有可靠保持远距区块加载**。直接原地生成成功，但远处塔旁 `isChunkLoaded=false`、自然女巫生成停止；加回不可见的后台 ticking area 后才 `chunkLoaded=true` 并恢复自然生成。因此 3.x 去掉的是盔甲架，不是必要的区块加载。
@@ -33,6 +33,7 @@
 - [历史版本与旧源码归档](#历史版本与旧源码归档)
 - [实现结构](#实现结构)
 - [已知限制](#已知限制)
+- [许可证](#许可证)
 - [常见问题](#常见问题)
 
 ## 功能与配方
@@ -212,6 +213,10 @@ ChunkDummy/
 - 缺少 RP 时名称/图标异常；只安装旧包或版本引用不匹配会显示 `item.chunkdummy:chunk_dummy` 红色缺失图标。安装完整 3.0.0 并在活跃栏启用 RP，完全重启。
 - 升级迁移会删除旧假人盔甲架并替换为模拟玩家；建议保留世界备份。旧版含已废弃的脚本女巫补生逻辑，不应继续使用。
 - 物品的美术图标沿用旧像素图，不代表实际放置盔甲架。
+
+## 许可证
+
+本项目采用 [MIT License](LICENSE) 许可发布。可以自由使用、修改和再分发（包括商业用途），再分发时请保留版权声明和许可证声明。软件按“原样”提供，不附带担保。
 
 ## 常见问题
 

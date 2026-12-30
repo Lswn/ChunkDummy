@@ -1,5 +1,12 @@
 {
   "format_version": 2,
+  "metadata": {
+    "authors": [
+      "Lswn"
+    ],
+    "license": "MIT",
+    "product_type": "addon"
+  },
   "header": {
     "name": "ChunkDummy 区块假人·资源包",
     "description": "区块假人与区块假人查看器的物品图标、名称与外观资源。",
