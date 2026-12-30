@@ -1,0 +1,30 @@
+# ChunkDummy Old_Version_1.7.0
+
+> This is historical documentation, not the current release. See [README.en.md](../../README.en.md) for current3.x documentation.
+> Final source archive for this major version: `legacy/ChunkDummy-1.x-source.zip`.
+
+### 1.7.0 — Prevent transient unloaded/missing areas from deleting valid dummies; verify ticking away from players
+
+The user reported “the dummy seems not working after players leave; check whether its area stops loading” and supplied a 140MB mcworld for read-only inspection. Its `world_behavior_packs.json` enables ChunkDummy behavior `[1,6,0]` and `world_resource_packs.json` enables resource `[1,6,0]`. Its `DynamicProperties` record `chunkdummy:anchors_v1` contains exactly one dummy: entity id `-128849017352`, area `chunkdummy__128849017352`, `overworld (-626.5,96,-357.5)`. The entity database also contains the named copper-helmet armor stand. The packs were installed and the dummy existed.
+
+**What 1.6 actually did in the supplied-copy test, and the real defect:**
+
+- Loaded a separate local copy of that mcworld with official1.6 code plus a disposable `DEBUG=true` test build. On cold start it restored `anchors=1, used=81, radius=4`; its single area reported `chunks=81, full=true`. After moving the player from the dummy to `(5000,69,5000)` (>5600 blocks) and waiting9s, debuginfo still reported the same full area and `@e[tag=chunkdummy_anchor]` found the dummy. A temporary primed TNT entity spawned above the area was found by `/testfor @e[type=tnt]` and disappeared after about7s (normal fuse/explosion), showing that entities really ticked while the player was far away. After moving to the Nether, the Overworld area still showed `full=true`, anchors1, and a cross-dimension TNT probe also counted down and disappeared. **Thus “the script area stops as soon as players leave” did not reproduce in the copy under1.6. If the host fully exits the world, the server is no longer running and no mod can tick an offline save.**
+- The old code did contain a dangerous way to lose valid dummies: `restoreAnchors()` deleted the record/area immediately if one `findAnchorEntity()` lookup right after `createTickingArea` missed; `reconcileOne()` every20 ticks called `releaseAnchor()` on any missed lookup, without distinguishing an unloaded chunk, a missing temporary area, or an actually destroyed stand. Script ticking areas are temporary runtime resources and may briefly be missing around startup/reload/unloading. That race could wrongly delete a valid dummy and persist the deletion. 1.7 no longer interprets “temporarily not visible” as destruction.
+
+**New lifecycle in 1.7:**
+
+- `reconcileOne()` first checks that this anchor's ticking area exists and `isFullyLoaded`. If missing/incomplete, it keeps the dummy and calls `requestAreaHeal(record)` on the serialized lifecycle queue. `healAnchorArea()` removes any stale incomplete area, rebuilds the original id as9×9, and logs/retries later if the engine temporarily refuses. No registry record is removed by a failed heal.
+- Even when the manager says full, it reads a block at the recorded position. `getBlock()===undefined` means not yet readable, so no miss is counted. Only after the chunk is readable and `MISSING_ENTITY_CONFIRM_CHECKS=5` consecutive checks (~5s) find no armor stand does it release the area/delete the record. `missingEntityChecks` is keyed by the stable area id and cleared when found/healed/actively deleted.
+- `restoreAnchors()` logs and retains records when `!area.isFullyLoaded` or the entity is not visible immediately after creation. The two-tick check following `entityHitEntity` passes `confirmMissingNow=true`: a player who just attacked a dummy in a readable loaded area still gets prompt release when the stand dies. Viewer deletion and six-cap eviction are unchanged.
+- Compatibility: dynamic-property schema is still `chunkdummy:anchors_v1`; existing1.6 records are reused without replacing dummies. A record already wrongly deleted by an older build cannot be recovered magically—place a new dummy.
+
+**1.7.0 regression checks on the disposable supplied-world copy:**
+
+1. Reset copy, install diagnostic1.7.0, cold start: `max=300 used=81 radius=4 anchors=1 restored=true healing=0`; area `chunkdummy__128849017352 chunks=81 full=true dim=minecraft:overworld`; anchor `misses=0`.
+2. DEBUG-only `chunkdummy:debugdroparea` deliberately removed only the live ticking area while keeping the registry. About5s later: `used=81`, the same area id again `chunks=81 full=true`, `anchors=1 healing=0 misses=0`. Automatic rebuild succeeded with no lost dummy.
+3. Teleported player to `(5000,69,5000)`, waited9s: still `used=81 anchors=1 full=true misses=0`. A temporary TNT probe above the dummy area was initially found, then absent after7s (ticked and exploded).
+4. From5600 blocks away ran `/kill @e[tag=chunkdummy_anchor]` to simulate genuine removal; after about7s debuginfo showed `used=0 anchors=0 restored=true healing=0`, so cleanup still happens only when confirmed. Exited and deleted the disposable test world; original mcworld and user worlds were not modified.
+5. Final installed build is1.7.0 `DEBUG=false`; `debugdroparea` is in a DEBUG-only branch and release exposes no player-usable control command.
+
+**What the dummy does and does not do:** it is a ticking-area anchor, not a real player. While the host/server process is running it keeps9×9 chunks loaded and ticking with no player nearby (even while players are in other dimensions). When the host exits, a mobile OS suspends Minecraft, or the server stops, nothing can advance the offline world. Mechanics requiring nearby real players—certain natural mob spawning and player-presence/AFK detection—are not guaranteed by chunk loading. For unattended progress use a continuously running dedicated server/Realms; players may be elsewhere. If a particular machine still fails on1.7, record whether the host stayed online, which dimension/mechanic and how long was observed; one crop not growing or player count alone does not prove the area is unloaded. `debuginfo` separates `used/full/anchors`.

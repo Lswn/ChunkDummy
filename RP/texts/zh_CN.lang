@@ -1,0 +1,6 @@
+item.chunkdummy:chunk_dummy=区块假人
+item.chunkdummy:chunk_dummy.name=区块假人
+item.chunkdummy:dummy_viewer=区块假人查看器
+item.chunkdummy:dummy_viewer.name=区块假人查看器
+pack.name=ChunkDummy 区块假人·资源包
+pack.description=区块假人的物品图标、名称和外观资源。

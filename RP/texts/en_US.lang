@@ -1,0 +1,6 @@
+item.chunkdummy:chunk_dummy=Chunk Dummy
+item.chunkdummy:chunk_dummy.name=Chunk Dummy
+item.chunkdummy:dummy_viewer=Chunk Dummy Viewer
+item.chunkdummy:dummy_viewer.name=Chunk Dummy Viewer
+pack.name=ChunkDummy Loader Resources
+pack.description=Item icon, name and appearance resources for the ChunkDummy add-on.

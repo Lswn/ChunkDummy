@@ -1,0 +1,12 @@
+{
+  "resource_pack_name": "ChunkDummy",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "chunk_dummy": {
+      "textures": "textures/items/chunk_dummy"
+    },
+    "dummy_viewer": {
+      "textures": "textures/items/dummy_viewer"
+    }
+  }
+}
