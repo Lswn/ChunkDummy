@@ -2,24 +2,25 @@
 
 [简体中文](README.md) | [English](README.en.md)
 
-一个 **Minecraft 基岩版** 行为包 + 资源包：在制作台加入「区块假人」和「区块假人查看器」。3.x 的假人**就是官方 `SimulatedPlayer` 本人**：右键物品直接生成一个实体类型为 `minecraft:player` 的模拟玩家，不再放盔甲架。脚本为它维护一个不可见的 9×9 常加载区，让真人离开后区块仍持续 tick；模拟玩家提供真实玩家在场，原版引擎按自己的规则自然刷怪。查看器支持传送到选定假人、以及连续开关多选删除。3.0.1 起，模拟玩家虽不会睡觉，但脚本会在真实主世界玩家满足世界睡眠规则时替他们完成夜晚（推进到白天并清天气），假人不再阻挡睡觉。
+一个 **Minecraft 基岩版** 行为包 + 资源包：在制作台加入「区块假人」和「区块假人查看器」。3.x 的假人**就是官方 `SimulatedPlayer` 本人**：右键物品直接生成一个实体类型为 `minecraft:player` 的模拟玩家，不再放盔甲架。脚本为它维护一个不可见的 9×9 常加载区，让真人离开后区块仍持续 tick；模拟玩家提供真实玩家在场，原版引擎按自己的规则自然刷怪。查看器支持传送到选定假人、以及连续开关多选删除。3.0.2 起，只要检测到真实玩家躺下，假人会自动切换为旁观者，使原版睡眠检测自然忽略假人；所有真实玩家醒来后恢复生存模式，不修改游戏规则和时间。
 
-- 当前发布版：**3.0.1**
+- 当前发布版：**3.0.2**
 - 开发/实测客户端：Minecraft for Windows 基岩版 **1.26.71**
 - 最低引擎：`min_engine_version = [1,26,70]`
 - 依赖：`@minecraft/server 2.13.0-beta`、`@minecraft/server-ui 2.5.0-beta`、`@minecraft/server-gametest 1.0.0-beta`
 - **必须在世界中开启 Beta APIs 实验玩法**；世界会显示「实验」标记
-- 发布文件：[dist/ChunkDummy-3.0.1.mcaddon](dist/ChunkDummy-3.0.1.mcaddon)，24,988 字节，SHA-256 `50335eec4c5f13fe151f51466ebfd382fb0129898f30e510d5747c630938ecb4`
+- 发布文件：[dist/ChunkDummy-3.0.2.mcaddon](dist/ChunkDummy-3.0.2.mcaddon)，24,535 字节，SHA-256 `ce16d9bc77aa32db49412deb35b09950df27819bcc8f1ad902cc866334bce6f6`
+- 迭代记录：[dist/ChunkDummy-3.0.1.mcaddon](dist/ChunkDummy-3.0.1.mcaddon) 是已被 3.0.2 取代的第一次脚本补偿尝试，仅保留用于追溯设计讨论，不建议安装
 - 发布包 `DEBUG=false`；调试诊断只在测试副本开启
 
 > 实测说明：在这台 Windows 客户端上，**单独一个 `SimulatedPlayer` 没有可靠保持远距区块加载**。直接原地生成成功，但远处塔旁 `isChunkLoaded=false`、自然女巫生成停止；加回不可见的后台 ticking area 后才 `chunkLoaded=true` 并恢复自然生成。因此 3.x 去掉的是盔甲架，不是必要的区块加载。
 
 ## 玩家快速下载与安装
 
-**[下载 ChunkDummy 3.0.1（.mcaddon）](dist/ChunkDummy-3.0.1.mcaddon)** · [查看 Releases](https://github.com/Lswn/ChunkDummy/releases)
+**[下载 ChunkDummy 3.0.2（.mcaddon）](dist/ChunkDummy-3.0.2.mcaddon)** · [查看 Releases](https://github.com/Lswn/ChunkDummy/releases)
 
 1. 下载 `.mcaddon`，用 Minecraft 打开并导入；这个文件同时包含行为包和资源包。
-2. 进入世界设置 → 实验，开启 **Beta APIs**（世界会显示“实验”标记）。已有世界建议先备份；旧 1.x/2.x 世界安装 3.0.1 后首次进入会自动迁移。
+2. 进入世界设置 → 实验，开启 **Beta APIs**（世界会显示“实验”标记）。已有世界建议先备份；旧 1.x/2.x 世界安装 3.0.2 后首次进入会自动迁移。
 3. 同一设置页启用 ChunkDummy 行为包和资源包（资源包要在“活跃”栏），完全退出游戏再重开。
 4. 需要 Minecraft 基岩版 1.26.70 或更高；已在 Windows 1.26.71 测试。详细步骤见[安装](#安装)。
 
@@ -91,42 +92,48 @@
 
 | 包 | 类型 | Header UUID | 版本 | 作用 |
 |---|---|---|---|---|
-| ChunkDummy_BP | 行为包 | `a36ced4d-6e7b-45b6-a870-7439b80911bb` | `[3,0,1]` | 物品、配方、假人/区域生命周期、迁移、查看器、睡眠补偿逻辑 |
-| ChunkDummy_RP | 资源包 | `30336922-2bb2-40f4-949e-8456000ddbca` | `[3,0,1]` | 物品图标、名称与外观资源 |
+| ChunkDummy_BP | 行为包 | `a36ced4d-6e7b-45b6-a870-7439b80911bb` | `[3,0,2]` | 物品、配方、假人/区域生命周期、迁移、查看器、睡眠期间旁观者切换 |
+| ChunkDummy_RP | 资源包 | `30336922-2bb2-40f4-949e-8456000ddbca` | `[3,0,2]` | 物品图标、名称与外观资源 |
 
-其他 UUID：BP data 模块 `b81ae40d-5bd1-48a3-83ab-a0f794386f94`，BP script 模块 `685dfb5b-7074-40c0-ab86-5052fd402caa`，RP resources 模块 `0a650c01-35db-46a2-83c9-5ea426943521`。BP manifest 依赖 `@minecraft/server 2.13.0-beta`、`@minecraft/server-ui 2.5.0-beta`、`@minecraft/server-gametest 1.0.0-beta` 和 RP `[3,0,1]`。
+其他 UUID：BP data 模块 `b81ae40d-5bd1-48a3-83ab-a0f794386f94`，BP script 模块 `685dfb5b-7074-40c0-ab86-5052fd402caa`，RP resources 模块 `0a650c01-35db-46a2-83c9-5ea426943521`。BP manifest 依赖 `@minecraft/server 2.13.0-beta`、`@minecraft/server-ui 2.5.0-beta`、`@minecraft/server-gametest 1.0.0-beta` 和 RP `[3,0,2]`。
 
 ### Windows 本地/局域网
 
-备份并完全退出游戏，导入 [dist/ChunkDummy-3.0.1.mcaddon](dist/ChunkDummy-3.0.1.mcaddon)；在世界设置同时启用行为包和资源包，并在「实验」开启 **Beta APIs**。完全重启再打开世界。若资源包只在「我的包」没在「活跃」栏，物品会显示缺失图标或原名。
+备份并完全退出游戏，导入 [dist/ChunkDummy-3.0.2.mcaddon](dist/ChunkDummy-3.0.2.mcaddon)；在世界设置同时启用行为包和资源包，并在「实验」开启 **Beta APIs**。完全重启再打开世界。若资源包只在「我的包」没在「活跃」栏，物品会显示缺失图标或原名。
 
-旧 1.x/2.x 世界可以安装 3.0.1 后升级：首次加载会迁移旧登记、移除旧假人盔甲架，并为同一位置建立新的模拟玩家和后台区域。旧包与新包同 UUID，不能同时启用；建议先备份世界。
+旧 1.x/2.x 世界可以安装 3.0.2 后升级：首次加载会迁移旧登记、移除旧假人盔甲架，并为同一位置建立新的模拟玩家和后台区域。旧包与新包同 UUID，不能同时启用；建议先备份世界。
 
 ### BDS/面板服务器
 
 停服备份后，将 `BP` 内容放到 `behavior_packs/chunkdummy_bp/`，`RP` 内容放到 `resource_packs/chunkdummy_rp/`。保留其他包，世界清单相应包含：
 
 ```json
-{"pack_id":"a36ced4d-6e7b-45b6-a870-7439b80911bb","version":[3,0,1]}
-{"pack_id":"30336922-2bb2-40f4-949e-8456000ddbca","version":[3,0,1]}
+{"pack_id":"a36ced4d-6e7b-45b6-a870-7439b80911bb","version":[3,0,2]}
+{"pack_id":"30336922-2bb2-40f4-949e-8456000ddbca","version":[3,0,2]}
 ```
 
 服务端还需支持并开启对应的 Beta APIs 实验；若版本/服务端不提供 GameTest 的 `SimulatedPlayer`，3.x 不能工作。只装世界/服务端即可多人共用，普通成员有正常合成和交互权限即可，不需要 OP 或额外命令。
 
 ## 3.x 版本说明与实测
 
-### 3.0.1 — 假人不再阻挡玩家睡觉
+### 3.0.2 — 真实玩家入睡时假人自动旁观，原版睡眠判定不变
 
-**问题：** 3.x 的假人是 `SimulatedPlayer`，本质上是 `minecraft:player`。原版跳过夜晚要求世界中够比例的玩家入睡；模拟玩家不会自己上床，因此哪怕真人已经躺下，夜晚也不会跳过。
+> **迭代记录：** 3.0.1 是第一次修复尝试，采用脚本统计真实主世界玩家、按 `playersSleepingPercentage` 判定后手动 `setTimeOfDay`/`setWeather` 的方案。该方案虽然没有修改游戏规则，但实质接管了玩家的睡眠完成流程，不符合“玩家的睡眠检测不要动”的要求，因此已被 3.0.2 的旁观者排除方案取代。3.0.1 的源码、说明和构建包保留在 Git 历史、`v3.0.1` 标签及 [dist/ChunkDummy-3.0.1.mcaddon](dist/ChunkDummy-3.0.1.mcaddon)（24,988 字节，SHA-256 `50335eec4c5f13fe151f51466ebfd382fb0129898f30e510d5747c630938ecb4`）中，仅用于追溯设计讨论，不建议安装。
 
-**做法（让假人不参与睡眠检测）：** 当前 API 没有让 `SimulatedPlayer` 入睡的方法（`Entity.isSleeping` 只读，也没有 `sleep`/`startSleeping`），无法把假人直接“按到床上”。3.0.1 改为在脚本里补偿：
+**问题：** 3.x 的假人是 `SimulatedPlayer`，本质是 `minecraft:player` 且从不睡觉。原版跳过夜晚要求足够比例的非旁观玩家处于睡眠状态，清醒的假人会一直留在分母里，导致真人满足条件也无法跳夜。
 
-- 每 5 tick 检查一次 `world.getAllPlayers()`，只统计主世界的**真实玩家**：排除 `instanceof SimulatedPlayer`、带 `chunkdummy_simplayer` 标签的假人、旁观者和死亡玩家；其他维度的玩家不参与主世界睡眠判断。
-- 读取世界的 `playersSleepingPercentage` 规则，并按同一比例只对真实玩家计算是否达标（默认 100 表示所有真实主世界玩家都要入睡；规则为 0 时一人入睡即可；大于 100 时仍然禁止跳过）。假人既不需要入睡，也不计入分母。
-- 达标后由脚本 `world.setTimeOfDay(TimeOfDay.Day)` 推进到白天，并对主世界调用 `setWeather(WeatherType.Clear)` 清除天气，结果与原版躺床跳过夜晚/雷雨一致。每次睡眠只处理一次，等所有入睡者醒来后才重新计数。
-- **不修改任何游戏规则**，不放置床或方块，不改变假人的位置、数量、标签或区块加载。
+**为什么用旁观者：** 当前 API 没有 Java 版那种“单人级忽略睡眠”开关（`Entity.isSleeping` 只读，`SimulatedPlayer` 也没有 `sleep`/`startSleeping`）。但原版 `playersSleepingPercentage` 明确只按**非旁观模式玩家**计算：旁观者不计入睡眠比例，也不会自己睡觉。因此把假人临时设为旁观者，就能让原版检测直接忽略它，而不需要脚本代替玩家判断或跳过夜晚。
 
-**验证：** 已用 Node 模拟 `@minecraft/server` 模块对睡眠判定做自动测试（单/多真人、旁观者、死亡、其他维度、`playersSleepingPercentage` 50/0/101、假人按类型/标签排除、无假人时不介入、每次睡眠只触发一次），全部通过。
+**3.0.2 实际实现：**
+
+- 每 tick 检查所有玩家的 `isSleeping`；只认真实玩家，排除 `SimulatedPlayer` 与带 `chunkdummy_simplayer` 标签的假人。
+- 只要**任意一名真实玩家正在睡觉**，就把所有已登记的假人切换为旁观者模式（`GameMode.Spectator`）。随后引擎按原版规则自行计算真实玩家的睡眠比例、自行跳过夜晚、清除雷雨并唤醒玩家。
+- 当检测不到任何真实玩家在睡觉（正常天亮醒来或主动下床）时，把所有已登记假人恢复为生存模式（`GameMode.Survival`）。
+- 脚本**不调用** `setTimeOfDay`、**不调用** `setWeather`、**不修改** `playersSleepingPercentage` 或任何游戏规则，也不判断“真实玩家是否睡够比例”。玩家侧的睡眠检测完全交给原版。
+- 假人死亡重建、查看器删除或满员淘汰、睡眠期间新放置假人、世界重载后，都会按当前是否有人在睡重新同步：有人睡则旁观，无人睡则恢复生存。
+- 取舍：假人处于旁观者期间不触发附近自然刷怪，也不阻止生物消失；依赖“假人在场”的农场在这段时间会暂停。单人生存正常入睡时，旁观窗口只有入睡到原版跳夜的极短时间；多人游戏中若一人长时间躺在床上而其他真实玩家不睡，假人会在这整段时间保持旁观。所有真实玩家醒来后立即恢复生存模式。
+
+**验证：** 已用 Node 模拟 `@minecraft/server` 对状态切换做自动测试；发布包内脚本与源码逐文件一致。**本机实机睡眠验收未完成**（桌面输入权限受限），建议在开启 Beta APIs 的测试世界中确认一晚。
 
 ### 3.0.0 — 模拟玩家就是假人本人；后台常加载区仍必要
 
@@ -184,7 +191,9 @@
 ```text
 ChunkDummy/
 ├── README.md / README.en.md
-├── dist/ChunkDummy-3.0.1.mcaddon
+├── dist/ChunkDummy-3.0.0.mcaddon
+├── dist/ChunkDummy-3.0.1.mcaddon（已被 3.0.2 取代的第一次尝试）
+├── dist/ChunkDummy-3.0.2.mcaddon
 ├── docs/old/Old_Version_<版本>.md / .en.md
 ├── legacy/ChunkDummy-1.x-source.zip
 ├── legacy/ChunkDummy-2.x-source.zip
@@ -211,7 +220,7 @@ ChunkDummy/
 - `createDummy`：校验→满 6 淘汰最老→分配 `CD_序号`/唯一 area id→`ensureArea` 创建 81 区块后台区→直接 `spawnSimulatedPlayer`→扣物品→登记。失败清理本次新建项。
 - `initializeDummies`：读新登记；不存在时迁移旧 `anchors_v1`。为每条恢复区域和模拟玩家，清理带本包标签但无登记的孤儿。
 - `reconcileDummies` 每 20 tick：区域缺失/未满入队重建；模拟玩家缺失同名重建，不因暂时找不到而删记录。
-- `compensateDummySleep` 每 5 tick：只统计主世界真实玩家（排除模拟玩家、旁观者、死亡），套用 `playersSleepingPercentage`；达标时推进到 `TimeOfDay.Day` 并清天气，使不睡觉的假人不阻挡夜晚跳过。
+- `syncDummySleepExclusion` 每 tick：有任意真实玩家 `isSleeping` 时把所有已登记假人设为 `GameMode.Spectator`，无人睡觉时恢复 `GameMode.Survival`；不改时间、天气或游戏规则。
 - `deleteDummy`：移除模拟玩家、ticking area、登记；查看器/满员淘汰共用。
 - 查看器：`ActionFormData` 普通/传送列表，`ModalFormData` 删除开关。传送优先相邻可站立格，再回退同格。所有玩家可用，无需 OP。
 - 诊断 scriptevent 仅 `DEBUG=true` 测试副本存在；发布 `DEBUG=false`。
@@ -219,12 +228,13 @@ ChunkDummy/
 ## 已知限制
 
 - `SimulatedPlayer`、相关模块和 GameTest API 是 **Beta**；世界显示实验标记，游戏更新可能改变行为。需要 `1.26.71`/所列 Beta 版本的实测基线；其他版本须重新验证。
-- 模拟玩家是真实游戏内玩家实体，会进入玩家列表，可能影响玩家数量、怪物上限、目标选择等其他真实玩家规则；它没有独立网络客户端/账号，不能让已停止的世界离线运行。3.0.1 起脚本会忽略假人、按真实主世界玩家完成睡眠，但假人仍出现在玩家列表中；排行榜、所有生物 AI 等副作用未逐项验收。
+- 模拟玩家是真实游戏内玩家实体，会进入玩家列表，可能影响玩家数量、怪物上限、目标选择等其他真实玩家规则；它没有独立网络客户端/账号，不能让已停止的世界离线运行。排行榜、所有生物 AI 等副作用未逐项验收。
+- 3.0.2 的睡眠排除依赖原版“旁观者不计入睡眠比例”：任意真实玩家躺下期间，所有假人会切为旁观者，因此该时段假人不再触发附近自然刷怪，也不阻止生物消失；所有真实玩家醒来后立即恢复生存模式。单人会很快跳夜，多人若有人长时间躺床而其他人不睡，旁观状态会持续。
 - 模拟玩家在生存模式待命，可能被攻击或死亡；其登记/区域仍存在时会对账重建。拆假人请用查看器删除，不要 `/kill`。
 - 本机实测单靠模拟玩家不能可靠保持远距区块加载，故仍有不可见后台 ticking area。区域与模拟玩家必须配合；缺区域只加载不刷怪，缺模拟玩家只加载没有真实玩家在场。
 - 房主完全退出、客户端被挂起、服务端停服后，任何脚本/模拟玩家/区域都不会继续推进。多人需服务端持续运行。
 - 每个区域固定 9×9 且管理器上限 300，远距互不重叠最多约 3 个；近处重叠最多保留 6 个。
-- 缺少 RP 时名称/图标异常；只安装旧包或版本引用不匹配会显示 `item.chunkdummy:chunk_dummy` 红色缺失图标。安装完整 3.0.1 并在活跃栏启用 RP，完全重启。
+- 缺少 RP 时名称/图标异常；只安装旧包或版本引用不匹配会显示 `item.chunkdummy:chunk_dummy` 红色缺失图标。安装完整 3.0.2 并在活跃栏启用 RP，完全重启。
 - 升级迁移会删除旧假人盔甲架并替换为模拟玩家；建议保留世界备份。旧版含已废弃的脚本女巫补生逻辑，不应继续使用。
 - 物品的美术图标沿用旧像素图，不代表实际放置盔甲架。
 
@@ -234,9 +244,9 @@ ChunkDummy/
 
 ## 常见问题
 
-**右键没反应/物品红色缺失图标？** 确认 BP/RP 都 3.0.1、RP 在活跃栏、Beta APIs 开启并完全重启。旧 `[1,6,0]/[1,8,0]/[2,0,*]` 引用与新包版本不匹配会缺 RP/脚本。
+**右键没反应/物品红色缺失图标？** 确认 BP/RP 都 3.0.2、RP 在活跃栏、Beta APIs 开启并完全重启。旧 `[1,6,0]/[1,8,0]/[2,0,*]` 引用与新包版本不匹配会缺 RP/脚本。
 
-**假人不会睡觉，为什么现在玩家还能正常跳过夜晚？** 3.0.1 起，脚本只把真实主世界玩家计入睡眠条件；他们满足世界睡眠规则时，脚本直接推进到白天并清除天气，不需要假人上床。只要世界中仍有登记的假人，脚本就会这样补偿；没有假人时交回原版处理。详见上方 3.0.1 说明。
+**假人不会睡觉，为什么现在玩家能正常跳过夜晚？** 3.0.2 在检测到真实玩家躺下时把假人临时切换为旁观者，原版按非旁观玩家计算睡眠比例时自然忽略假人，随后由原版完成跳夜、清天气和唤醒。无人睡觉后假人恢复生存模式。注意假人旁观期间不提供附近刷怪所需的玩家在场，详见上方 3.0.2 说明。
 
 **为什么模拟玩家出现了但远处农场不动？** 检查 `DEBUG` 测试读数中的 `chunkLoaded/areaFull`；真实玩家附近需要自己验证。正式包不提供诊断命令。确认世界/服务端运行、版本支持 Beta APIs；若模拟玩家 API 不可用则无稳定替代。
 

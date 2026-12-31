@@ -3,8 +3,6 @@ import {
   EntityComponentTypes,
   GameMode,
   system,
-  TimeOfDay,
-  WeatherType,
   world
 } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
@@ -39,7 +37,6 @@ let restored = false;
 const pendingPlacements = new Set();
 const viewerBusy = new Set();
 const areaHealing = new Set();
-let sleepSkipLatched = false;
 
 let lifecycle = Promise.resolve();
 let debugWitchSpawns = 0;
@@ -49,7 +46,7 @@ let debugSimDirectSpawns = 0;
 let debugSimFallbackSpawns = 0;
 let debugSimFailures = 0;
 let debugSimRemovals = 0;
-let debugSleepSkips = 0;
+let debugSleepSpectatorSwitches = 0;
 
 function enqueue(task) {
   const run = lifecycle.then(task, task);
@@ -218,7 +215,7 @@ function isOwnedSimulatedPlayer(player) {
   try {
     if (player instanceof SimulatedPlayer) return true;
   } catch {
-    // Older or restricted runtimes: fall back to the ownership tag.
+    // Fall through to the ownership tag.
   }
   try {
     return player.hasTag(SIM_TAG) === true;
@@ -227,89 +224,41 @@ function isOwnedSimulatedPlayer(player) {
   }
 }
 
-function countRealOverworldSleepers() {
-  let realCount = 0;
-  let sleepingReal = 0;
+function anyRealPlayerSleeping() {
   try {
     for (const player of world.getAllPlayers()) {
       try {
         if (!player || player.isValid === false || player.typeId !== "minecraft:player") continue;
-        // Simulated players are real Player entities that never enter a bed.
-        // They are excluded here so sleep completion follows only real players.
         if (isOwnedSimulatedPlayer(player)) continue;
-        if (normalizeDimension(player.dimension.id) !== "overworld") continue;
-        let mode;
-        try {
-          mode = player.getGameMode();
-        } catch {
-          mode = undefined;
-        }
-        if (mode === GameMode.Spectator) continue;
-        try {
-          const health = player.getComponent(EntityComponentTypes.Health);
-          if (health && typeof health.currentValue === "number" && health.currentValue <= 0) continue;
-        } catch {
-          // Unknown health is treated as alive.
-        }
-        realCount++;
-        if (player.isSleeping === true) sleepingReal++;
+        if (player.isSleeping === true) return true;
       } catch {
         // Skip a handle that became invalid mid-iteration.
       }
     }
   } catch (error) {
-    console.warn(`[ChunkDummy] Could not enumerate sleeping players: ${error}`);
+    console.warn(`[ChunkDummy] Could not inspect sleeping players: ${error}`);
   }
-  return { realCount, sleepingReal };
+  return false;
 }
 
-function sleepRuleSatisfied(realCount, sleepingReal, percentage) {
-  if (realCount <= 0 || sleepingReal <= 0) return false;
-  if (percentage > 100) return false;
-  if (percentage <= 0) return true;
-  return sleepingReal * 100 >= realCount * percentage;
-}
-
-function compensateDummySleep() {
+function syncDummySleepExclusion() {
   loadDummies();
-  if (dummies.size === 0) {
-    sleepSkipLatched = false;
-    return;
-  }
-  const { realCount, sleepingReal } = countRealOverworldSleepers();
-  if (realCount <= 0 || sleepingReal <= 0) {
-    sleepSkipLatched = false;
-    return;
-  }
-  // One completion per sleep session: wait until everyone has woken up again
-  // before re-arming, so the daytime polls cannot keep resetting time/weather.
-  if (sleepSkipLatched) return;
-
-  let percentage = 100;
-  try {
-    const configured = world.gameRules?.playersSleepingPercentage;
-    if (typeof configured === "number" && Number.isFinite(configured)) percentage = configured;
-  } catch {
-    // Fall back to vanilla's default when the rule is unavailable.
-  }
-  if (!sleepRuleSatisfied(realCount, sleepingReal, percentage)) return;
-
-  // Simulated players cannot be put to sleep through the Script API; they are
-  // awake Player entities and would otherwise block night skipping forever.
-  // Once the real Overworld players satisfy the world's sleep rule on their own,
-  // finish that sleep for them, exactly as if the simulated players were ignored.
-  sleepSkipLatched = true;
-  try {
-    world.setTimeOfDay(TimeOfDay.Day);
+  if (dummies.size === 0) return;
+  // Vanilla's sleep check counts every non-spectator player. While any real
+  // player is in bed, put the dummies into Spectator so the engine ignores
+  // them and performs its own unmodified night-skip calculation. Once nobody
+  // is sleeping, return them to Survival for normal player-presence behavior.
+  const targetMode = anyRealPlayerSleeping() ? GameMode.Spectator : GameMode.Survival;
+  for (const record of dummies.values()) {
+    const simulated = findSimulatedPlayer(record);
+    if (!simulated) continue;
     try {
-      world.getDimension("overworld").setWeather(WeatherType.Clear);
+      if (simulated.getGameMode() === targetMode) continue;
+      simulated.setGameMode(targetMode);
+      if (targetMode === GameMode.Spectator) debugSleepSpectatorSwitches++;
     } catch (error) {
-      console.warn(`[ChunkDummy] Could not clear weather while completing sleep: ${error}`);
+      console.warn(`[ChunkDummy] Could not switch dummy ${record.name} to ${targetMode} for sleep handling: ${error}`);
     }
-    debugSleepSkips++;
-  } catch (error) {
-    sleepSkipLatched = false;
-    console.warn(`[ChunkDummy] Could not advance time while completing sleep: ${error}`);
   }
 }
 
@@ -1207,11 +1156,11 @@ function registerGameplayEvents() {
 
   system.runInterval(() => {
     try {
-      compensateDummySleep();
+      syncDummySleepExclusion();
     } catch (error) {
-      console.warn(`[ChunkDummy] Sleep compensation failed: ${error}`);
+      console.warn(`[ChunkDummy] Sleep exclusion update failed: ${error}`);
     }
-  }, 5);
+  }, 1);
 }
 
 function registerDebug() {
@@ -1239,13 +1188,21 @@ function registerDebug() {
         loadDummies();
         persistSimulatedReality();
         const live = getOwnedSimulatedPlayers();
-        msg(player, `§b[debug] dummies=${dummies.size} max=${MAX_ACTIVE_DUMMIES} restored=${restored} next=${nextSequence} sims=${live.length} simSpawns=${debugSimSpawns} direct=${debugSimDirectSpawns} fallback=${debugSimFallbackSpawns} simFailures=${debugSimFailures} simRemovals=${debugSimRemovals} witchSpawns=${debugWitchSpawns} last=${debugWitchLast} sleepSkips=${debugSleepSkips}`);
+        msg(player, `§b[debug] dummies=${dummies.size} max=${MAX_ACTIVE_DUMMIES} restored=${restored} next=${nextSequence} sims=${live.length} simSpawns=${debugSimSpawns} direct=${debugSimDirectSpawns} fallback=${debugSimFallbackSpawns} simFailures=${debugSimFailures} simRemovals=${debugSimRemovals} witchSpawns=${debugWitchSpawns} last=${debugWitchLast} sleepSwitches=${debugSleepSpectatorSwitches}`);
         for (const record of dummies.values()) {
           const simulated = findSimulatedPlayer(record);
           let at = { x: record.x, y: record.y, z: record.z };
           let loaded = "unknown";
+          let mode = "unknown";
           try {
             if (simulated) at = simulated.location;
+            if (simulated) {
+              try {
+                mode = String(simulated.getGameMode());
+              } catch {
+                mode = "unknown";
+              }
+            }
             const dimension = world.getDimension(record.dim);
             if (typeof dimension.isChunkLoaded === "function") {
               loaded = String(dimension.isChunkLoaded({ x: at.x, y: at.y, z: at.z }));
@@ -1253,7 +1210,7 @@ function registerDebug() {
           } catch {
             // Keep the registry location and unknown load status.
           }
-          msg(player, `§b[debug] dummy ${record.name} type=${simulated?.typeId ?? "missing"} ${record.dim} @${at.x.toFixed(1)},${at.y.toFixed(1)},${at.z.toFixed(1)} chunkLoaded=${loaded} area=${record.area} areaFull=${areaLoaded(record)} tag=${simulated ? simulated.hasTag(SIM_TAG) : false}`);
+          msg(player, `§b[debug] dummy ${record.name} type=${simulated?.typeId ?? "missing"} mode=${mode} ${record.dim} @${at.x.toFixed(1)},${at.y.toFixed(1)},${at.z.toFixed(1)} chunkLoaded=${loaded} area=${record.area} areaFull=${areaLoaded(record)} tag=${simulated ? simulated.hasTag(SIM_TAG) : false}`);
         }
         for (const simulated of live) {
           try {

@@ -2,24 +2,25 @@
 
 [简体中文](README.md) | **English**
 
-A **Minecraft Bedrock Edition** behavior pack + resource pack adding a craftable **Chunk Dummy** and **Chunk Dummy Viewer**. In 3.x the dummy **is the official `SimulatedPlayer` itself**: right-clicking the item directly creates a `minecraft:player` actor—no armor stand. The script maintains an invisible 9×9 ticking area so the chunk keeps ticking after human players leave; the simulated player supplies genuine player presence and vanilla natural-spawn rules apply. The viewer can teleport the sender to a chosen dummy and supports persistent multi-select deletion. Since 3.0.1, although simulated players never sleep, the script completes sleep on behalf of real Overworld players once they satisfy the world's sleep rule (advancing to day and clearing weather), so dummies no longer block sleeping.
+A **Minecraft Bedrock Edition** behavior pack + resource pack adding a craftable **Chunk Dummy** and **Chunk Dummy Viewer**. In 3.x the dummy **is the official `SimulatedPlayer` itself**: right-clicking the item directly creates a `minecraft:player` actor—no armor stand. The script maintains an invisible 9×9 ticking area so the chunk keeps ticking after human players leave; the simulated player supplies genuine player presence and vanilla natural-spawn rules apply. The viewer can teleport the sender to a chosen dummy and supports persistent multi-select deletion. Since 3.0.2, dummies automatically switch to Spectator as soon as any real player lies down so vanilla sleep detection ignores them; they return to Survival once no real player is asleep. Gamerules and time are never modified.
 
-- Current release: **3.0.1**
+- Current release: **3.0.2**
 - Developed/tested on Minecraft for Windows Bedrock **1.26.71**
 - Minimum engine: `min_engine_version = [1,26,70]`
 - Dependencies: `@minecraft/server 2.13.0-beta`, `@minecraft/server-ui 2.5.0-beta`, `@minecraft/server-gametest 1.0.0-beta`
 - **The world must enable the Beta APIs experiment** and will show an Experimental badge
-- Release: [dist/ChunkDummy-3.0.1.mcaddon](dist/ChunkDummy-3.0.1.mcaddon), 24,988 bytes, SHA-256 `50335eec4c5f13fe151f51466ebfd382fb0129898f30e510d5747c630938ecb4`
+- Release: [dist/ChunkDummy-3.0.2.mcaddon](dist/ChunkDummy-3.0.2.mcaddon), 24,535 bytes, SHA-256 `ce16d9bc77aa32db49412deb35b09950df27819bcc8f1ad902cc866334bce6f6`
+- Iteration record: [dist/ChunkDummy-3.0.1.mcaddon](dist/ChunkDummy-3.0.1.mcaddon) is the first script-compensation attempt, superseded by 3.0.2. It is kept only for design-history reference and is not recommended for installation.
 - Release package is `DEBUG=false`; diagnostic output exists only in test copies
 
 > Measured clarification: on this Windows client, **a `SimulatedPlayer` alone did not reliably keep a remote chunk loaded**. Direct remote spawning succeeded, but the tower sim reported `isChunkLoaded=false` and natural witch spawning stopped; restoring an invisible backing ticking area produced `chunkLoaded=true` and natural spawning resumed. 3.x removes the armor stand, not the required chunk loading.
 
 ## Quick Download and Install
 
-**[Download ChunkDummy 3.0.1 (.mcaddon)](dist/ChunkDummy-3.0.1.mcaddon)** · [All releases](https://github.com/Lswn/ChunkDummy/releases)
+**[Download ChunkDummy 3.0.2 (.mcaddon)](dist/ChunkDummy-3.0.2.mcaddon)** · [All releases](https://github.com/Lswn/ChunkDummy/releases)
 
 1. Download the `.mcaddon` and open it with Minecraft to import it; the file contains both the behavior pack and the resource pack.
-2. In your world, open Settings → Experiments and enable **Beta APIs** (the world will show an Experimental badge). Back up existing worlds first; old 1.x/2.x worlds migrate automatically the first time they load with 3.0.1.
+2. In your world, open Settings → Experiments and enable **Beta APIs** (the world will show an Experimental badge). Back up existing worlds first; old 1.x/2.x worlds migrate automatically the first time they load with 3.0.2.
 3. On the same settings page, activate both the ChunkDummy behavior pack and resource pack (the resource pack must be in the Active column), then fully exit and reopen the game.
 4. Requires Minecraft Bedrock 1.26.70+; tested on Windows 1.26.71. See [Installation](#installation) for details.
 
@@ -91,42 +92,48 @@ Deleting one dummy removes its `SimulatedPlayer`, backing ticking area and regis
 
 | Pack | Type | Header UUID | Version | Role |
 |---|---|---|---|---|
-| ChunkDummy_BP | behavior pack | `a36ced4d-6e7b-45b6-a870-7439b80911bb` | `[3,0,1]` | items, recipes, dummy/area lifecycle, migration, viewer, sleep compensation |
-| ChunkDummy_RP | resource pack | `30336922-2bb2-40f4-949e-8456000ddbca` | `[3,0,1]` | icons, names, appearance resources |
+| ChunkDummy_BP | behavior pack | `a36ced4d-6e7b-45b6-a870-7439b80911bb` | `[3,0,2]` | items, recipes, dummy/area lifecycle, migration, viewer, Spectator switch while players sleep |
+| ChunkDummy_RP | resource pack | `30336922-2bb2-40f4-949e-8456000ddbca` | `[3,0,2]` | icons, names, appearance resources |
 
-Other UUIDs: BP data `b81ae40d-5bd1-48a3-83ab-a0f794386f94`, BP script `685dfb5b-7074-40c0-ab86-5052fd402caa`, RP resources `0a650c01-35db-46a2-83c9-5ea426943521`. BP depends on `@minecraft/server 2.13.0-beta`, `@minecraft/server-ui 2.5.0-beta`, `@minecraft/server-gametest 1.0.0-beta` and RP `[3,0,1]`.
+Other UUIDs: BP data `b81ae40d-5bd1-48a3-83ab-a0f794386f94`, BP script `685dfb5b-7074-40c0-ab86-5052fd402caa`, RP resources `0a650c01-35db-46a2-83c9-5ea426943521`. BP depends on `@minecraft/server 2.13.0-beta`, `@minecraft/server-ui 2.5.0-beta`, `@minecraft/server-gametest 1.0.0-beta` and RP `[3,0,2]`.
 
 ### Windows local/LAN
 
-Back up and fully exit Minecraft. Import [dist/ChunkDummy-3.0.1.mcaddon](dist/ChunkDummy-3.0.1.mcaddon), enable **both** BP and RP in world settings, enable **Beta APIs** under Experiments, fully restart and open the world. If RP stays only under My Packs instead of Active, names/icons are missing or raw.
+Back up and fully exit Minecraft. Import [dist/ChunkDummy-3.0.2.mcaddon](dist/ChunkDummy-3.0.2.mcaddon), enable **both** BP and RP in world settings, enable **Beta APIs** under Experiments, fully restart and open the world. If RP stays only under My Packs instead of Active, names/icons are missing or raw.
 
-Old 1.x/2.x worlds can install 3.0.1 and upgrade: first load migrates the old registry, removes old dummy armor stands and creates simulated players/backing areas at the same positions. New and old packs share UUIDs and cannot be active simultaneously; back up first.
+Old 1.x/2.x worlds can install 3.0.2 and upgrade: first load migrates the old registry, removes old dummy armor stands and creates simulated players/backing areas at the same positions. New and old packs share UUIDs and cannot be active simultaneously; back up first.
 
 ### BDS/hosted server
 
 Stop and back up; put `BP` under `behavior_packs/chunkdummy_bp/` and `RP` under `resource_packs/chunkdummy_rp/`. Keep unrelated packs and include in world lists:
 
 ```json
-{"pack_id":"a36ced4d-6e7b-45b6-a870-7439b80911bb","version":[3,0,1]}
-{"pack_id":"30336922-2bb2-40f4-949e-8456000ddbca","version":[3,0,1]}
+{"pack_id":"a36ced4d-6e7b-45b6-a870-7439b80911bb","version":[3,0,2]}
+{"pack_id":"30336922-2bb2-40f4-949e-8456000ddbca","version":[3,0,2]}
 ```
 
 The server must enable/support the matching Beta experiments and `SimulatedPlayer` GameTest API; otherwise 3.x cannot run. Only world/server installation is needed for multiplayer. Ordinary crafting/interaction permission suffices; no OP or custom commands.
 
 ## 3.x Version Notes and Verification
 
-### 3.0.1 — Dummies no longer block player sleep
+### 3.0.2 — Dummies become Spectator while real players sleep; vanilla sleep logic unchanged
 
-**Problem:** In 3.x the dummy is a `SimulatedPlayer`, which is a genuine `minecraft:player`. Vanilla night skipping requires the configured share of players to be asleep; simulated players never get into a bed, so the night would not advance even after the real players had gone to sleep.
+> **Iteration record:** 3.0.1 was the first fix attempt. It counted real Overworld players, applied `playersSleepingPercentage` to them, and then called `setTimeOfDay`/`setWeather` from script. Although it did not modify gamerules, it effectively took over completion of the player's sleep flow, which did not meet the requirement that player sleep detection remain untouched. It was therefore superseded by the 3.0.2 Spectator exclusion approach. The 3.0.1 source, notes and package remain in Git history, the `v3.0.1` tag and [dist/ChunkDummy-3.0.1.mcaddon](dist/ChunkDummy-3.0.1.mcaddon) (24,988 bytes, SHA-256 `50335eec4c5f13fe151f51466ebfd382fb0129898f30e510d5747c630938ecb4`) for design-history reference only; it is not recommended for installation.
 
-**Fix (exclude dummies from sleep detection):** There is no Script API method to put a `SimulatedPlayer` to sleep (`Entity.isSleeping` is read-only and there is no `sleep`/`startSleeping`). 3.0.1 therefore compensates in script:
+**Problem:** In 3.x the dummy is a `SimulatedPlayer`, which is a genuine `minecraft:player` that never sleeps. Vanilla night skipping requires enough non-spectator players to be asleep, so wide-awake dummies stay in the denominator and prevent real players from completing the night even when they meet the rule themselves.
 
-- Every 5 ticks it inspects `world.getAllPlayers()` and counts only **real players in the Overworld**: `instanceof SimulatedPlayer`, entities tagged `chunkdummy_simplayer`, spectators and dead players are excluded. Players in other dimensions do not take part in the Overworld sleep check.
-- It reads the world's `playersSleepingPercentage` rule and applies the same ratio to real players only (the default 100 means every real Overworld player must sleep; 0 allows a single sleeper; above 100 still forbids skipping). Dummies need not sleep and are not part of the denominator.
-- When the requirement is met, the script calls `world.setTimeOfDay(TimeOfDay.Day)` and `setWeather(WeatherType.Clear)` on the Overworld, matching the result of a vanilla sleep skip. It acts once per sleep session and re-arms only after all sleepers have woken.
-- It **does not modify any gamerule**, places no beds or blocks, and does not change the dummies' position, count, tags or chunk loading.
+**Why Spectator:** The current API has no per-player “ignore sleep” flag equivalent to Java's `sleepingIgnored` (`Entity.isSleeping` is read-only and `SimulatedPlayer` has no `sleep`/`startSleeping`). However, vanilla `playersSleepingPercentage` explicitly counts only **non-spectator players**: spectators are excluded from the sleep ratio and never sleep themselves. Temporarily making dummies Spectator therefore lets vanilla detection ignore them without the script deciding when to skip the night.
 
-**Verification:** A Node harness with mocked `@minecraft/server` modules exercised the sleep decision (single/multiple real players, spectators, dead players, other dimensions, `playersSleepingPercentage` 50/0/101, dummies excluded by class and tag, no intervention without dummies, and a single completion per sleep session). All cases passed.
+**Implemented in 3.0.2:**
+
+- Every tick the script reads `isSleeping` for all players and considers only real players, excluding `SimulatedPlayer` instances and entities tagged `chunkdummy_simplayer`.
+- As soon as **any real player is sleeping**, every registered dummy switches to Spectator (`GameMode.Spectator`). The engine then applies its native sleep check, sleep percentage, night/Thunder skip, weather clearing and waking to the real players on its own.
+- When no real player is sleeping any more (normal dawn wake-up or leaving the bed), every registered dummy is restored to Survival (`GameMode.Survival`).
+- The script does **not** call `setTimeOfDay`, does **not** call `setWeather`, does **not** modify `playersSleepingPercentage` or any other gamerule, and does not decide whether the real players have reached the sleep ratio. Sleep detection remains entirely vanilla.
+- After a dummy dies and is recreated, is deleted/evicted through the viewer, is placed during someone's sleep, or after a world reload, the mode is re-synchronized from the current real sleeper state: Spectator while someone is asleep, otherwise Survival.
+- Trade-off: while dummies are Spectators they do not trigger nearby natural mob spawning and do not prevent despawning; farms that depend on dummy player presence pause for that window. In normal single-player sleep the window lasts only from lying down until vanilla skips the night. In multiplayer, if one real player stays in bed while others remain awake, dummies stay Spectator for that whole period. They return to Survival as soon as all real players are awake.
+
+**Verification:** Automated Node tests with mocked `@minecraft/server` modules cover the mode-switch state machine, and every packaged file matches the source. **In-game sleep acceptance was not completed on this machine** because desktop input permission was unavailable; verify one night in a test world with Beta APIs enabled.
 
 ### 3.0.0 — The simulated player is the dummy; backing chunk load still necessary
 
@@ -184,7 +191,9 @@ Legacy source is archived separately and never mixed into current3.x BP/RP:
 ```text
 ChunkDummy/
 ├── README.md / README.en.md
-├── dist/ChunkDummy-3.0.1.mcaddon
+├── dist/ChunkDummy-3.0.0.mcaddon
+├── dist/ChunkDummy-3.0.1.mcaddon (superseded first attempt, kept for history)
+├── dist/ChunkDummy-3.0.2.mcaddon
 ├── docs/old/Old_Version_<version>.md / .en.md
 ├── legacy/ChunkDummy-1.x-source.zip
 ├── legacy/ChunkDummy-2.x-source.zip
@@ -209,7 +218,7 @@ ChunkDummy/
 - `createDummy`: validate → evict oldest at six → allocate `CD_<n>`/unique area id → create81-chunk backing area → direct `spawnSimulatedPlayer` → consume item → register. Failures clean newly created objects.
 - `initializeDummies`: load new registry; migrate old `anchors_v1` only if absent; restore areas and simplayers; remove orphan tagged simplayers without records.
 - `reconcileDummies` every20 ticks: heal missing/incomplete areas asynchronously; recreate missing simplayer by name without deleting the record.
-- `compensateDummySleep` every 5 ticks: counts only real Overworld players (excluding simulated players, spectators and the dead), applies `playersSleepingPercentage` to them, then advances to `TimeOfDay.Day` and clears weather so awake dummies cannot block sleep.
+- `syncDummySleepExclusion` every tick: when any real player has `isSleeping === true`, all registered dummies are set to `GameMode.Spectator`; when nobody real is asleep they are restored to `GameMode.Survival`. Time, weather and gamerules are untouched.
 - `deleteDummy`: remove simplayer, ticking area and record; shared by viewer deletion and cap eviction.
 - Viewer: `ActionFormData` normal/teleport lists; `ModalFormData` delete toggles. Teleport prefers adjacent standable cells then exact fallback. Available to ordinary players, no OP.
 - Diagnostic scriptevents exist only when `DEBUG=true`; release is `DEBUG=false`.
@@ -217,12 +226,13 @@ ChunkDummy/
 ## Known Limitations
 
 - `SimulatedPlayer`, related modules and GameTest API are **Beta**; worlds show Experimental and future game updates may change behavior. Requires the tested1.26.71/Beta API baseline; revalidate on other versions.
-- The simulated player is a genuine in-game player actor and may affect player count, mob caps, targeting and other real-player rules. It is not a separate network account/client and cannot advance a stopped world. Since 3.0.1 the script ignores dummies when completing sleep for real Overworld players, but dummies still appear in the player list; leaderboards, all mob AI and other side effects were not individually accepted.
+- The simulated player is a genuine in-game player actor and may affect player count, mob caps, targeting and other real-player rules. It is not a separate network account/client and cannot advance a stopped world. Leaderboards, all mob AI and other side effects were not individually accepted.
+- The 3.0.2 sleep exclusion relies on vanilla ignoring spectators in the sleep ratio: while any real player is in bed, all dummies become Spectators, so they stop triggering nearby natural spawning and stop preventing despawns during that window; they return to Survival as soon as all real players are awake. Single-player nights skip almost immediately, but in multiplayer dummies can stay Spectator for as long as someone remains in bed while others stay awake.
 - Survival simplayers may be attacked/die; reconciliation recreates them while record/area exist. Delete dummies through the viewer, not `/kill`.
 - This client did not keep remote chunks loaded with the simplayer alone; the invisible backing ticking area remains necessary. Area without player loads but lacks real presence; player without area may not load/tick the remote chunk.
 - Host exit, OS suspension or server stop halts all scripts/simplayers/areas. Multiplayer requires a running server.
 - Fixed9×9 and manager300 limit: widely disjoint fit about three; nearby overlap retains up to six.
-- Missing RP causes raw/missing names/icons. Old pack versions or mismatched world references can show the red `item.chunkdummy:chunk_dummy` missing icon. Install complete 3.0.1, enable RP as Active and fully restart.
+- Missing RP causes raw/missing names/icons. Old pack versions or mismatched world references can show the red `item.chunkdummy:chunk_dummy` missing icon. Install complete 3.0.2, enable RP as Active and fully restart.
 - Migration removes old dummy armor stands and substitutes simplayers; keep a world backup. Old versions include the rejected scripted witch compensation and should not be used as current.
 - Item artwork remains the old pixel art and does not imply an armor-stand entity is placed.
 
@@ -232,9 +242,9 @@ This project is licensed under the [MIT License](LICENSE). You are free to use, 
 
 ## FAQ
 
-**Right-click does nothing or the item is a red missing icon?** Confirm BP/RP are 3.0.1, RP is Active, Beta APIs is enabled and restart fully. Old `[1,6,0]/[1,8,0]/[2,0,*]` references mismatch the new packs.
+**Right-click does nothing or the item is a red missing icon?** Confirm BP/RP are 3.0.2, RP is Active, Beta APIs is enabled and restart fully. Old `[1,6,0]/[1,8,0]/[2,0,*]` references mismatch the new packs.
 
-**Why can players sleep normally even though a dummy never sleeps?** Since 3.0.1 the script counts only real Overworld players toward sleep; when they satisfy the world's sleep rule, it advances to day and clears weather itself, so dummies do not need to get into beds. See the 3.0.1 notes above.
+**Why can players skip the night normally even though dummies never sleep?** Since 3.0.2, when any real player lies down the script temporarily switches dummies to Spectator, so vanilla's non-spectator sleep check ignores them. Vanilla then performs the night skip, weather clearing and waking itself. Dummies return to Survival once nobody is asleep. Dummies do not provide spawning player presence during that Spectator window; see the 3.0.2 notes above.
 
 **Simplayer appears but a distant farm does not run?** In DEBUG test builds inspect `chunkLoaded/areaFull`. Verify actual player-proximity behavior yourself; release exposes no diagnostics. Ensure world/server is running and version supports Beta APIs; no stable replacement exists if the simplayer API is unavailable.
 
