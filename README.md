@@ -2,14 +2,14 @@
 
 [简体中文](README.md) | [English](README.en.md)
 
-一个 **Minecraft 基岩版** 行为包 + 资源包：在制作台加入「区块假人」和「区块假人查看器」。3.x 的假人**就是官方 `SimulatedPlayer` 本人**：右键物品直接生成一个实体类型为 `minecraft:player` 的模拟玩家，不再放盔甲架。脚本为它维护一个不可见的 9×9 常加载区，让真人离开后区块仍持续 tick；模拟玩家提供真实玩家在场，原版引擎按自己的规则自然刷怪。查看器支持传送到选定假人、以及连续开关多选删除。3.0.2 起，只要检测到真实玩家躺下，假人会自动切换为旁观者，使原版睡眠检测自然忽略假人；所有真实玩家醒来后恢复生存模式，不修改游戏规则和时间。
+一个 **Minecraft 基岩版** 行为包 + 资源包：在制作台加入「区块假人」和「区块假人查看器」。3.x 的假人**就是官方 `SimulatedPlayer` 本人**：右键物品直接生成一个实体类型为 `minecraft:player` 的模拟玩家，不再放盔甲架。脚本为它维护一个不可见的 9×9 常加载区，让真人离开后区块仍持续 tick；模拟玩家提供真实玩家在场，原版引擎按自己的规则自然刷怪。查看器支持传送到选定假人、以及连续开关多选删除。3.0.2 起，只要检测到真实玩家躺下，假人会自动切换为旁观者，使原版睡眠检测自然忽略假人；所有真实玩家醒来后恢复生存模式，不修改游戏规则和时间。3.0.3 起，假人查看器改用非食物的自定义物品组件触发，右键打开查看器时不再播放吃东西的动作。
 
-- 当前发布版：**3.0.2**
+- 当前发布版：**3.0.3**
 - 开发/实测客户端：Minecraft for Windows 基岩版 **1.26.71**
 - 最低引擎：`min_engine_version = [1,26,70]`
 - 依赖：`@minecraft/server 2.13.0-beta`、`@minecraft/server-ui 2.5.0-beta`、`@minecraft/server-gametest 1.0.0-beta`
 - **必须在世界中开启 Beta APIs 实验玩法**；世界会显示「实验」标记
-- 发布文件：[dist/ChunkDummy-3.0.2.mcaddon](dist/ChunkDummy-3.0.2.mcaddon)，24,535 字节，SHA-256 `ce16d9bc77aa32db49412deb35b09950df27819bcc8f1ad902cc866334bce6f6`
+- 发布文件：[dist/ChunkDummy-3.0.3.mcaddon](dist/ChunkDummy-3.0.3.mcaddon)，24,880 字节，SHA-256 `5ef323877eab1c51e2897313cdb88bba151799002f7c45233d63428dbbdb09b6`
 - 迭代记录：[dist/ChunkDummy-3.0.1.mcaddon](dist/ChunkDummy-3.0.1.mcaddon) 是已被 3.0.2 取代的第一次脚本补偿尝试，仅保留用于追溯设计讨论，不建议安装
 - 发布包 `DEBUG=false`；调试诊断只在测试副本开启
 
@@ -17,10 +17,10 @@
 
 ## 玩家快速下载与安装
 
-**[下载 ChunkDummy 3.0.2（.mcaddon）](https://github.com/Lswn/ChunkDummy/releases/download/v3.0.2/ChunkDummy-3.0.2.mcaddon)** · [查看 Releases](https://github.com/Lswn/ChunkDummy/releases)
+**[下载 ChunkDummy 3.0.3（.mcaddon）](https://github.com/Lswn/ChunkDummy/releases/download/v3.0.3/ChunkDummy-3.0.3.mcaddon)** · [查看 Releases](https://github.com/Lswn/ChunkDummy/releases)
 
 1. 下载 `.mcaddon`，用 Minecraft 打开并导入；这个文件同时包含行为包和资源包。
-2. 进入世界设置 → 实验，开启 **Beta APIs**（世界会显示“实验”标记）。已有世界建议先备份；旧 1.x/2.x 世界安装 3.0.2 后首次进入会自动迁移。
+2. 进入世界设置 → 实验，开启 **Beta APIs**（世界会显示“实验”标记）。已有世界建议先备份；旧 1.x/2.x 世界安装 3.0.3 后首次进入会自动迁移。
 3. 同一设置页启用 ChunkDummy 行为包和资源包（资源包要在“活跃”栏），完全退出游戏再重开。
 4. 需要 Minecraft 基岩版 1.26.70 或更高；已在 Windows 1.26.71 测试。详细步骤见[安装](#安装)。
 
@@ -92,29 +92,44 @@
 
 | 包 | 类型 | Header UUID | 版本 | 作用 |
 |---|---|---|---|---|
-| ChunkDummy_BP | 行为包 | `a36ced4d-6e7b-45b6-a870-7439b80911bb` | `[3,0,2]` | 物品、配方、假人/区域生命周期、迁移、查看器、睡眠期间旁观者切换 |
-| ChunkDummy_RP | 资源包 | `30336922-2bb2-40f4-949e-8456000ddbca` | `[3,0,2]` | 物品图标、名称与外观资源 |
+| ChunkDummy_BP | 行为包 | `a36ced4d-6e7b-45b6-a870-7439b80911bb` | `[3,0,3]` | 物品、配方、假人/区域生命周期、迁移、查看器及其非食物自定义组件、睡眠期间旁观者切换 |
+| ChunkDummy_RP | 资源包 | `30336922-2bb2-40f4-949e-8456000ddbca` | `[3,0,3]` | 物品图标、名称与外观资源 |
 
-其他 UUID：BP data 模块 `b81ae40d-5bd1-48a3-83ab-a0f794386f94`，BP script 模块 `685dfb5b-7074-40c0-ab86-5052fd402caa`，RP resources 模块 `0a650c01-35db-46a2-83c9-5ea426943521`。BP manifest 依赖 `@minecraft/server 2.13.0-beta`、`@minecraft/server-ui 2.5.0-beta`、`@minecraft/server-gametest 1.0.0-beta` 和 RP `[3,0,2]`。
+其他 UUID：BP data 模块 `b81ae40d-5bd1-48a3-83ab-a0f794386f94`，BP script 模块 `685dfb5b-7074-40c0-ab86-5052fd402caa`，RP resources 模块 `0a650c01-35db-46a2-83c9-5ea426943521`。BP manifest 依赖 `@minecraft/server 2.13.0-beta`、`@minecraft/server-ui 2.5.0-beta`、`@minecraft/server-gametest 1.0.0-beta` 和 RP `[3,0,3]`。
 
 ### Windows 本地/局域网
 
-备份并完全退出游戏，导入 [dist/ChunkDummy-3.0.2.mcaddon](dist/ChunkDummy-3.0.2.mcaddon)；在世界设置同时启用行为包和资源包，并在「实验」开启 **Beta APIs**。完全重启再打开世界。若资源包只在「我的包」没在「活跃」栏，物品会显示缺失图标或原名。
+备份并完全退出游戏，导入 [dist/ChunkDummy-3.0.3.mcaddon](dist/ChunkDummy-3.0.3.mcaddon)；在世界设置同时启用行为包和资源包，并在「实验」开启 **Beta APIs**。完全重启再打开世界。若资源包只在「我的包」没在「活跃」栏，物品会显示缺失图标或原名。
 
-旧 1.x/2.x 世界可以安装 3.0.2 后升级：首次加载会迁移旧登记、移除旧假人盔甲架，并为同一位置建立新的模拟玩家和后台区域。旧包与新包同 UUID，不能同时启用；建议先备份世界。
+旧 1.x/2.x 世界可以安装 3.0.3 后升级：首次加载会迁移旧登记、移除旧假人盔甲架，并为同一位置建立新的模拟玩家和后台区域。旧包与新包同 UUID，不能同时启用；建议先备份世界。
 
 ### BDS/面板服务器
 
 停服备份后，将 `BP` 内容放到 `behavior_packs/chunkdummy_bp/`，`RP` 内容放到 `resource_packs/chunkdummy_rp/`。保留其他包，世界清单相应包含：
 
 ```json
-{"pack_id":"a36ced4d-6e7b-45b6-a870-7439b80911bb","version":[3,0,2]}
-{"pack_id":"30336922-2bb2-40f4-949e-8456000ddbca","version":[3,0,2]}
+{"pack_id":"a36ced4d-6e7b-45b6-a870-7439b80911bb","version":[3,0,3]}
+{"pack_id":"30336922-2bb2-40f4-949e-8456000ddbca","version":[3,0,3]}
 ```
 
 服务端还需支持并开启对应的 Beta APIs 实验；若版本/服务端不提供 GameTest 的 `SimulatedPlayer`，3.x 不能工作。只装世界/服务端即可多人共用，普通成员有正常合成和交互权限即可，不需要 OP 或额外命令。
 
 ## 3.x 版本说明与实测
+
+### 3.0.3 — 假人查看器改用非食物自定义物品组件，不再出现吃东西动作
+
+**问题：** 3.0.2 及以前，假人查看器物品使用 `minecraft:food`（`can_always_eat`）来产生 `itemUse` 事件；即使脚本取消原版食用，客户端仍会根据 `minecraft:use_animation: "eat"` 播放吃东西的动作和音效。
+
+**3.0.3 实际实现：**
+
+- `BP/items/dummy_viewer.json` 移除 `minecraft:food` 与 `minecraft:use_animation`，查看器不再是食物。
+- 保留 `minecraft:use_modifiers`（`use_duration: 0.1`），开启 `minecraft:interact_button`，并在物品组件中绑定 `chunkdummy:viewer_use`。
+- 脚本在 `system.beforeEvents.startup` 中通过 `itemComponentRegistry.registerCustomComponent` 注册该组件：`onUse` 处理对空气右键，`onUseOn` 处理对方块右键。
+- 方块与实体的原版右键事件同时作为兜底：手持查看器右键门、箱子或生物时取消原版交互并打开同一个查看器，不会误触发方块或实体功能。
+- 重复触发由现有 `viewerBusy` 保护；查看器的列表、传送、删除逻辑不变。
+- 本次只调整查看器物品；`chunkdummy:chunk_dummy` 放置物品仍沿用原来的食物触发方式，右键时仍可能有原版使用动作。
+
+**验证：** Node 模拟测试覆盖 startup 注册、`onUse`/`onUseOn` 打开查看器、方块/实体交互取消与按住重复点击抑制、物品 JSON 不含 `food` 与 `use_animation`；发布包逐文件校验通过。**客户端实机外观尚未验收**，仍需在游戏中确认右键时不再出现吃东西动作。
 
 ### 3.0.2 — 真实玩家入睡时假人自动旁观，原版睡眠判定不变
 
@@ -194,6 +209,7 @@ ChunkDummy/
 ├── dist/ChunkDummy-3.0.0.mcaddon
 ├── dist/ChunkDummy-3.0.1.mcaddon（已被 3.0.2 取代的第一次尝试）
 ├── dist/ChunkDummy-3.0.2.mcaddon
+├── dist/ChunkDummy-3.0.3.mcaddon
 ├── docs/old/Old_Version_<版本>.md / .en.md
 ├── legacy/ChunkDummy-1.x-source.zip
 ├── legacy/ChunkDummy-2.x-source.zip
@@ -221,6 +237,7 @@ ChunkDummy/
 - `initializeDummies`：读新登记；不存在时迁移旧 `anchors_v1`。为每条恢复区域和模拟玩家，清理带本包标签但无登记的孤儿。
 - `reconcileDummies` 每 20 tick：区域缺失/未满入队重建；模拟玩家缺失同名重建，不因暂时找不到而删记录。
 - `syncDummySleepExclusion` 每 tick：有任意真实玩家 `isSleeping` 时把所有已登记假人设为 `GameMode.Spectator`，无人睡觉时恢复 `GameMode.Survival`；不改时间、天气或游戏规则。
+- `registerViewerItemComponent`：在 startup 注册 `chunkdummy:viewer_use` 自定义物品组件，`onUse`/`onUseOn` 打开查看器；查看器 JSON 不再使用食物与食用动画。
 - `deleteDummy`：移除模拟玩家、ticking area、登记；查看器/满员淘汰共用。
 - 查看器：`ActionFormData` 普通/传送列表，`ModalFormData` 删除开关。传送优先相邻可站立格，再回退同格。所有玩家可用，无需 OP。
 - 诊断 scriptevent 仅 `DEBUG=true` 测试副本存在；发布 `DEBUG=false`。
@@ -244,7 +261,9 @@ ChunkDummy/
 
 ## 常见问题
 
-**右键没反应/物品红色缺失图标？** 确认 BP/RP 都 3.0.2、RP 在活跃栏、Beta APIs 开启并完全重启。旧 `[1,6,0]/[1,8,0]/[2,0,*]` 引用与新包版本不匹配会缺 RP/脚本。
+**右键没反应/物品红色缺失图标？** 确认 BP/RP 都 3.0.3、RP 在活跃栏、Beta APIs 开启并完全重启。旧 `[1,6,0]/[1,8,0]/[2,0,*]` 引用与新包版本不匹配会缺 RP/脚本。
+
+**为什么假人查看器右键不再有吃东西动作？** 3.0.3 起查看器不再使用 `minecraft:food` 和 `use_animation: "eat"`，而是通过 `chunkdummy:viewer_use` 自定义物品组件的 `onUse`/`onUseOn` 触发，因此不会再播放吃东西动画。详见上方 3.0.3 说明。
 
 **假人不会睡觉，为什么现在玩家能正常跳过夜晚？** 3.0.2 在检测到真实玩家躺下时把假人临时切换为旁观者，原版按非旁观玩家计算睡眠比例时自然忽略假人，随后由原版完成跳夜、清天气和唤醒。无人睡觉后假人恢复生存模式。注意假人旁观期间不提供附近刷怪所需的玩家在场，详见上方 3.0.2 说明。
 

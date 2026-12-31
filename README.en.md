@@ -2,14 +2,14 @@
 
 [简体中文](README.md) | **English**
 
-A **Minecraft Bedrock Edition** behavior pack + resource pack adding a craftable **Chunk Dummy** and **Chunk Dummy Viewer**. In 3.x the dummy **is the official `SimulatedPlayer` itself**: right-clicking the item directly creates a `minecraft:player` actor—no armor stand. The script maintains an invisible 9×9 ticking area so the chunk keeps ticking after human players leave; the simulated player supplies genuine player presence and vanilla natural-spawn rules apply. The viewer can teleport the sender to a chosen dummy and supports persistent multi-select deletion. Since 3.0.2, dummies automatically switch to Spectator as soon as any real player lies down so vanilla sleep detection ignores them; they return to Survival once no real player is asleep. Gamerules and time are never modified.
+A **Minecraft Bedrock Edition** behavior pack + resource pack adding a craftable **Chunk Dummy** and **Chunk Dummy Viewer**. In 3.x the dummy **is the official `SimulatedPlayer` itself**: right-clicking the item directly creates a `minecraft:player` actor—no armor stand. The script maintains an invisible 9×9 ticking area so the chunk keeps ticking after human players leave; the simulated player supplies genuine player presence and vanilla natural-spawn rules apply. The viewer can teleport the sender to a chosen dummy and supports persistent multi-select deletion. Since 3.0.2, dummies automatically switch to Spectator as soon as any real player lies down so vanilla sleep detection ignores them; they return to Survival once no real player is asleep. Gamerules and time are never modified. Since 3.0.3, the Chunk Dummy Viewer item is triggered by a non-food custom item component instead of food, so right-clicking it no longer plays an eating animation.
 
-- Current release: **3.0.2**
+- Current release: **3.0.3**
 - Developed/tested on Minecraft for Windows Bedrock **1.26.71**
 - Minimum engine: `min_engine_version = [1,26,70]`
 - Dependencies: `@minecraft/server 2.13.0-beta`, `@minecraft/server-ui 2.5.0-beta`, `@minecraft/server-gametest 1.0.0-beta`
 - **The world must enable the Beta APIs experiment** and will show an Experimental badge
-- Release: [dist/ChunkDummy-3.0.2.mcaddon](dist/ChunkDummy-3.0.2.mcaddon), 24,535 bytes, SHA-256 `ce16d9bc77aa32db49412deb35b09950df27819bcc8f1ad902cc866334bce6f6`
+- Release: [dist/ChunkDummy-3.0.3.mcaddon](dist/ChunkDummy-3.0.3.mcaddon), 24,880 bytes, SHA-256 `5ef323877eab1c51e2897313cdb88bba151799002f7c45233d63428dbbdb09b6`
 - Iteration record: [dist/ChunkDummy-3.0.1.mcaddon](dist/ChunkDummy-3.0.1.mcaddon) is the first script-compensation attempt, superseded by 3.0.2. It is kept only for design-history reference and is not recommended for installation.
 - Release package is `DEBUG=false`; diagnostic output exists only in test copies
 
@@ -17,10 +17,10 @@ A **Minecraft Bedrock Edition** behavior pack + resource pack adding a craftable
 
 ## Quick Download and Install
 
-**[Download ChunkDummy 3.0.2 (.mcaddon)](https://github.com/Lswn/ChunkDummy/releases/download/v3.0.2/ChunkDummy-3.0.2.mcaddon)** · [All releases](https://github.com/Lswn/ChunkDummy/releases)
+**[Download ChunkDummy 3.0.3 (.mcaddon)](https://github.com/Lswn/ChunkDummy/releases/download/v3.0.3/ChunkDummy-3.0.3.mcaddon)** · [All releases](https://github.com/Lswn/ChunkDummy/releases)
 
 1. Download the `.mcaddon` and open it with Minecraft to import it; the file contains both the behavior pack and the resource pack.
-2. In your world, open Settings → Experiments and enable **Beta APIs** (the world will show an Experimental badge). Back up existing worlds first; old 1.x/2.x worlds migrate automatically the first time they load with 3.0.2.
+2. In your world, open Settings → Experiments and enable **Beta APIs** (the world will show an Experimental badge). Back up existing worlds first; old 1.x/2.x worlds migrate automatically the first time they load with 3.0.3.
 3. On the same settings page, activate both the ChunkDummy behavior pack and resource pack (the resource pack must be in the Active column), then fully exit and reopen the game.
 4. Requires Minecraft Bedrock 1.26.70+; tested on Windows 1.26.71. See [Installation](#installation) for details.
 
@@ -92,29 +92,44 @@ Deleting one dummy removes its `SimulatedPlayer`, backing ticking area and regis
 
 | Pack | Type | Header UUID | Version | Role |
 |---|---|---|---|---|
-| ChunkDummy_BP | behavior pack | `a36ced4d-6e7b-45b6-a870-7439b80911bb` | `[3,0,2]` | items, recipes, dummy/area lifecycle, migration, viewer, Spectator switch while players sleep |
-| ChunkDummy_RP | resource pack | `30336922-2bb2-40f4-949e-8456000ddbca` | `[3,0,2]` | icons, names, appearance resources |
+| ChunkDummy_BP | behavior pack | `a36ced4d-6e7b-45b6-a870-7439b80911bb` | `[3,0,3]` | items, recipes, dummy/area lifecycle, migration, viewer and its non-food custom component, Spectator switch while players sleep |
+| ChunkDummy_RP | resource pack | `30336922-2bb2-40f4-949e-8456000ddbca` | `[3,0,3]` | icons, names, appearance resources |
 
-Other UUIDs: BP data `b81ae40d-5bd1-48a3-83ab-a0f794386f94`, BP script `685dfb5b-7074-40c0-ab86-5052fd402caa`, RP resources `0a650c01-35db-46a2-83c9-5ea426943521`. BP depends on `@minecraft/server 2.13.0-beta`, `@minecraft/server-ui 2.5.0-beta`, `@minecraft/server-gametest 1.0.0-beta` and RP `[3,0,2]`.
+Other UUIDs: BP data `b81ae40d-5bd1-48a3-83ab-a0f794386f94`, BP script `685dfb5b-7074-40c0-ab86-5052fd402caa`, RP resources `0a650c01-35db-46a2-83c9-5ea426943521`. BP depends on `@minecraft/server 2.13.0-beta`, `@minecraft/server-ui 2.5.0-beta`, `@minecraft/server-gametest 1.0.0-beta` and RP `[3,0,3]`.
 
 ### Windows local/LAN
 
-Back up and fully exit Minecraft. Import [dist/ChunkDummy-3.0.2.mcaddon](dist/ChunkDummy-3.0.2.mcaddon), enable **both** BP and RP in world settings, enable **Beta APIs** under Experiments, fully restart and open the world. If RP stays only under My Packs instead of Active, names/icons are missing or raw.
+Back up and fully exit Minecraft. Import [dist/ChunkDummy-3.0.3.mcaddon](dist/ChunkDummy-3.0.3.mcaddon), enable **both** BP and RP in world settings, enable **Beta APIs** under Experiments, fully restart and open the world. If RP stays only under My Packs instead of Active, names/icons are missing or raw.
 
-Old 1.x/2.x worlds can install 3.0.2 and upgrade: first load migrates the old registry, removes old dummy armor stands and creates simulated players/backing areas at the same positions. New and old packs share UUIDs and cannot be active simultaneously; back up first.
+Old 1.x/2.x worlds can install 3.0.3 and upgrade: first load migrates the old registry, removes old dummy armor stands and creates simulated players/backing areas at the same positions. New and old packs share UUIDs and cannot be active simultaneously; back up first.
 
 ### BDS/hosted server
 
 Stop and back up; put `BP` under `behavior_packs/chunkdummy_bp/` and `RP` under `resource_packs/chunkdummy_rp/`. Keep unrelated packs and include in world lists:
 
 ```json
-{"pack_id":"a36ced4d-6e7b-45b6-a870-7439b80911bb","version":[3,0,2]}
-{"pack_id":"30336922-2bb2-40f4-949e-8456000ddbca","version":[3,0,2]}
+{"pack_id":"a36ced4d-6e7b-45b6-a870-7439b80911bb","version":[3,0,3]}
+{"pack_id":"30336922-2bb2-40f4-949e-8456000ddbca","version":[3,0,3]}
 ```
 
 The server must enable/support the matching Beta experiments and `SimulatedPlayer` GameTest API; otherwise 3.x cannot run. Only world/server installation is needed for multiplayer. Ordinary crafting/interaction permission suffices; no OP or custom commands.
 
 ## 3.x Version Notes and Verification
+
+### 3.0.3 — Viewer uses a non-food custom item component and no longer plays an eating animation
+
+**Problem:** Up to 3.0.2 the Chunk Dummy Viewer item used `minecraft:food` (`can_always_eat`) to generate an `itemUse` event. Even though the script cancelled vanilla consumption, the client still played the eating animation/sound from `minecraft:use_animation: "eat"`.
+
+**Implemented in 3.0.3:**
+
+- `BP/items/dummy_viewer.json` removes `minecraft:food` and `minecraft:use_animation`; the viewer is no longer food.
+- It keeps `minecraft:use_modifiers` (`use_duration: 0.1`), enables `minecraft:interact_button`, and binds the custom component `chunkdummy:viewer_use`.
+- The script registers that component during `system.beforeEvents.startup` via `itemComponentRegistry.registerCustomComponent`: `onUse` handles right-clicking in the air and `onUseOn` handles right-clicking a block.
+- Vanilla block and entity interaction events are also used as fallbacks: right-clicking a door, chest or mob with the viewer cancels the vanilla interaction and opens the same viewer, so it does not accidentally trigger block or entity behaviour.
+- Repeated triggers are covered by the existing `viewerBusy` guard; the viewer lists, teleport and delete flows are unchanged.
+- This iteration changes only the viewer item; the `chunkdummy:chunk_dummy` placement item keeps its original food-based trigger and may still show the vanilla use action.
+
+**Verification:** Node mock tests cover startup registration, opening the viewer through `onUse`/`onUseOn`, cancelling block/entity interactions, suppressing held-button repeats, and verifying that the viewer JSON has no `food` or `use_animation`. The package matches the source file by file. **Client-side visual acceptance is still pending** and should be confirmed in game.
 
 ### 3.0.2 — Dummies become Spectator while real players sleep; vanilla sleep logic unchanged
 
@@ -194,6 +209,7 @@ ChunkDummy/
 ├── dist/ChunkDummy-3.0.0.mcaddon
 ├── dist/ChunkDummy-3.0.1.mcaddon (superseded first attempt, kept for history)
 ├── dist/ChunkDummy-3.0.2.mcaddon
+├── dist/ChunkDummy-3.0.3.mcaddon
 ├── docs/old/Old_Version_<version>.md / .en.md
 ├── legacy/ChunkDummy-1.x-source.zip
 ├── legacy/ChunkDummy-2.x-source.zip
@@ -219,6 +235,7 @@ ChunkDummy/
 - `initializeDummies`: load new registry; migrate old `anchors_v1` only if absent; restore areas and simplayers; remove orphan tagged simplayers without records.
 - `reconcileDummies` every20 ticks: heal missing/incomplete areas asynchronously; recreate missing simplayer by name without deleting the record.
 - `syncDummySleepExclusion` every tick: when any real player has `isSleeping === true`, all registered dummies are set to `GameMode.Spectator`; when nobody real is asleep they are restored to `GameMode.Survival`. Time, weather and gamerules are untouched.
+- `registerViewerItemComponent`: registers the `chunkdummy:viewer_use` custom item component during startup; `onUse`/`onUseOn` open the viewer. The viewer JSON no longer uses food or an eating animation.
 - `deleteDummy`: remove simplayer, ticking area and record; shared by viewer deletion and cap eviction.
 - Viewer: `ActionFormData` normal/teleport lists; `ModalFormData` delete toggles. Teleport prefers adjacent standable cells then exact fallback. Available to ordinary players, no OP.
 - Diagnostic scriptevents exist only when `DEBUG=true`; release is `DEBUG=false`.
@@ -242,7 +259,9 @@ This project is licensed under the [MIT License](LICENSE). You are free to use, 
 
 ## FAQ
 
-**Right-click does nothing or the item is a red missing icon?** Confirm BP/RP are 3.0.2, RP is Active, Beta APIs is enabled and restart fully. Old `[1,6,0]/[1,8,0]/[2,0,*]` references mismatch the new packs.
+**Right-click does nothing or the item is a red missing icon?** Confirm BP/RP are 3.0.3, RP is Active, Beta APIs is enabled and restart fully. Old `[1,6,0]/[1,8,0]/[2,0,*]` references mismatch the new packs.
+
+**Why does the viewer no longer show an eating animation on right-click?** Since 3.0.3 the viewer no longer uses `minecraft:food` or `use_animation: "eat"`. It is triggered by the `chunkdummy:viewer_use` custom item component via `onUse`/`onUseOn`, so the eating animation is not played. See the 3.0.3 notes above.
 
 **Why can players skip the night normally even though dummies never sleep?** Since 3.0.2, when any real player lies down the script temporarily switches dummies to Spectator, so vanilla's non-spectator sleep check ignores them. Vanilla then performs the night skip, weather clearing and waking itself. Dummies return to Survival once nobody is asleep. Dummies do not provide spawning player presence during that Spectator window; see the 3.0.2 notes above.
 

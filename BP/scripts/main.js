@@ -14,6 +14,7 @@ const DEBUG = false;
 
 const ITEM_ID = "chunkdummy:chunk_dummy";
 const VIEWER_ID = "chunkdummy:dummy_viewer";
+const VIEWER_USE_COMPONENT = "chunkdummy:viewer_use";
 const ARMOR_STAND_ID = "minecraft:armor_stand";
 const ANCHOR_TAG = "chunkdummy_anchor";
 const DATA_KEY = "chunkdummy:simdummies_v3";
@@ -1067,19 +1068,15 @@ async function openDummyViewer(player) {
 }
 
 function registerGameplayEvents() {
-  // The item's tiny food component makes the use button generate an item-use
-  // event. Cancel that vanilla use and spawn our managed simulated player.
+  // The placement item's tiny food component makes the use button generate an
+  // item-use event. Cancel that vanilla use and spawn our managed simulated
+  // player. The viewer no longer uses food; it is driven by the custom item
+  // component registered below.
   world.beforeEvents.itemUse.subscribe((event) => {
     const usedId = event.itemStack?.typeId;
-    if (usedId !== ITEM_ID && usedId !== VIEWER_ID) return;
+    if (usedId !== ITEM_ID) return;
     event.cancel = true;
     const player = event.source;
-    if (usedId === VIEWER_ID) {
-      system.run(() => {
-        if (validPlayer(player)) openDummyViewer(player);
-      });
-      return;
-    }
     if (!validPlayer(player) || pendingPlacements.has(player.id)) return;
     let hit;
     try {
@@ -1117,6 +1114,12 @@ function registerGameplayEvents() {
 
   world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
     const held = event.itemStack;
+    if (held && held.typeId === VIEWER_ID) {
+      event.cancel = true;
+      if (!event.isFirstEvent) return;
+      openViewerFromUse(event.player);
+      return;
+    }
     if (!held || held.typeId !== ITEM_ID) return;
     event.cancel = true;
     if (!event.isFirstEvent) return;
@@ -1144,6 +1147,12 @@ function registerGameplayEvents() {
         pendingPlacements.delete(player.id);
       }
     });
+  });
+
+  world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
+    if (event.itemStack?.typeId !== VIEWER_ID) return;
+    event.cancel = true;
+    openViewerFromUse(event.player);
   });
 
   system.runInterval(() => {
@@ -1280,7 +1289,38 @@ function registerDebug() {
   });
 }
 
+function openViewerFromUse(player) {
+  if (!validPlayer(player)) return;
+  system.run(() => {
+    if (validPlayer(player)) openDummyViewer(player);
+  });
+}
+
+function registerViewerItemComponent() {
+  try {
+    system.beforeEvents.startup.subscribe((event) => {
+      try {
+        const registry = event.itemComponentRegistry;
+        if (!registry) return;
+        registry.registerCustomComponent(VIEWER_USE_COMPONENT, {
+          onUse(useEvent) {
+            openViewerFromUse(useEvent.source);
+          },
+          onUseOn(useEvent) {
+            openViewerFromUse(useEvent.source);
+          }
+        });
+      } catch (error) {
+        console.warn(`[ChunkDummy] Could not register viewer item component: ${error}`);
+      }
+    });
+  } catch (error) {
+    console.warn(`[ChunkDummy] Could not subscribe to startup for the viewer item component: ${error}`);
+  }
+}
+
 registerGameplayEvents();
+registerViewerItemComponent();
 registerDebug();
 system.runTimeout(() => {
   enqueue(initializeDummies).catch((error) => {
