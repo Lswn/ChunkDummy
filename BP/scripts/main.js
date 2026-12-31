@@ -48,6 +48,8 @@ const PREFIX = "§6[区块假人]§r ";
 const MAX_ACTIVE_DUMMIES = 6;
 const RADIUS_CHUNKS = 4;
 const LEGACY_RADIUS_CHUNKS = 4;
+const BED_LOOK_POLL_INTERVAL = 2;
+const WEATHER_CACHE_TICKS = 20;
 
 /** @type {Map<string, {name:string, id:string, area:string, dim:string, x:number, y:number, z:number}>} */
 const dummies = new Map();
@@ -58,6 +60,10 @@ let restored = false;
 const pendingPlacements = new Set();
 const viewerBusy = new Set();
 const areaHealing = new Set();
+let preSleepBedWatch = false;
+let lastBedLookPollTick = -1000;
+let cachedThunder = false;
+let weatherCheckedTick = -1000;
 
 let lifecycle = Promise.resolve();
 let debugWitchSpawns = 0;
@@ -250,14 +256,18 @@ function isSleepWindowOpen() {
     const time = world.getTimeOfDay();
     if (time >= 12541 && time <= 23459) return true;
   } catch {
-    // Fall through to the thunder check.
+    // Fall through to the cached thunder check.
   }
-  try {
-    if (world.getDimension("overworld").getWeather() === WeatherType.Thunder) return true;
-  } catch {
-    // Weather is optional information.
+  const now = system.currentTick;
+  if (now - weatherCheckedTick >= WEATHER_CACHE_TICKS) {
+    weatherCheckedTick = now;
+    try {
+      cachedThunder = world.getDimension("overworld").getWeather() === WeatherType.Thunder;
+    } catch {
+      cachedThunder = false;
+    }
   }
-  return false;
+  return cachedThunder;
 }
 
 function isRealPlayerLookingAtBed(player) {
@@ -274,20 +284,33 @@ function isRealPlayerLookingAtBed(player) {
   }
 }
 
-function shouldExcludeDummiesFromSleep() {
+function shouldExcludeDummiesFromSleep(players) {
   const sleepWindow = isSleepWindowOpen();
+  const now = system.currentTick;
+  // Poll the short bed raycast at half rate while idle, but track it every
+  // tick once a real player is looking at a bed so restoring Survival is
+  // immediate when they look away.
+  const pollBedLook = sleepWindow
+    && (preSleepBedWatch || now - lastBedLookPollTick >= BED_LOOK_POLL_INTERVAL);
+  let anySleeping = false;
+  let anyLookingAtBed = false;
   try {
-    for (const player of world.getAllPlayers()) {
+    for (const player of players) {
       try {
         if (!player || player.isValid === false || player.typeId !== "minecraft:player") continue;
         if (isOwnedSimulatedPlayer(player)) continue;
-        if (player.isSleeping === true) return true;
+        if (player.isSleeping === true) {
+          anySleeping = true;
+          break;
+        }
         // Bedrock fixes its sleep participant count when a player gets into
         // bed; switching dummies after isSleeping becomes true does not make
         // the engine recalculate. Pre-exclude them once a real player is
         // looking at a bed during a sleep-eligible time, so the native check
         // sees only real players at the moment they actually lie down.
-        if (sleepWindow && isRealPlayerLookingAtBed(player)) return true;
+        if (pollBedLook && isRealPlayerLookingAtBed(player)) {
+          anyLookingAtBed = true;
+        }
       } catch {
         // Skip a handle that became invalid mid-iteration.
       }
@@ -295,20 +318,44 @@ function shouldExcludeDummiesFromSleep() {
   } catch (error) {
     console.warn(`[ChunkDummy] Could not inspect sleeping players: ${error}`);
   }
-  return false;
+  if (!sleepWindow) {
+    preSleepBedWatch = false;
+  } else if (pollBedLook) {
+    lastBedLookPollTick = now;
+    preSleepBedWatch = anyLookingAtBed;
+  }
+  if (anySleeping) return true;
+  return sleepWindow && (pollBedLook ? anyLookingAtBed : preSleepBedWatch);
 }
 
 function syncDummySleepExclusion() {
   loadDummies();
   if (dummies.size === 0) return;
+  let players;
+  try {
+    players = world.getAllPlayers();
+  } catch (error) {
+    console.warn(`[ChunkDummy] Could not enumerate players for sleep handling: ${error}`);
+    return;
+  }
   // Vanilla's sleep check counts every non-spectator player. While any real
   // player is in bed (or is about to get into one), put the dummies into
   // Spectator so the engine ignores them and performs its own unmodified
   // night-skip calculation. Once nobody is sleeping or preparing to sleep,
   // return them to Survival for normal player-presence behavior.
-  const targetMode = shouldExcludeDummiesFromSleep() ? GameMode.Spectator : GameMode.Survival;
+  const targetMode = shouldExcludeDummiesFromSleep(players) ? GameMode.Spectator : GameMode.Survival;
+  const simulatedByName = new Map();
+  for (const player of players) {
+    try {
+      if (!player || player.isValid === false || !(player instanceof SimulatedPlayer)) continue;
+      if (!dummies.has(player.name)) continue;
+      simulatedByName.set(player.name, player);
+    } catch {
+      // Skip a handle that became invalid mid-iteration.
+    }
+  }
   for (const record of dummies.values()) {
-    const simulated = findSimulatedPlayer(record);
+    const simulated = simulatedByName.get(record.name);
     if (!simulated) continue;
     try {
       if (simulated.getGameMode() === targetMode) continue;

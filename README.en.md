@@ -2,14 +2,14 @@
 
 [简体中文](README.md) | **English**
 
-A **Minecraft Bedrock Edition** behavior pack + resource pack adding a craftable **Chunk Dummy** and **Chunk Dummy Viewer**. In 3.x the dummy **is the official `SimulatedPlayer` itself**: right-clicking the item directly creates a `minecraft:player` actor—no armor stand. The script maintains an invisible 9×9 ticking area so the chunk keeps ticking after human players leave; the simulated player supplies genuine player presence and vanilla natural-spawn rules apply. The viewer can teleport the sender to a chosen dummy and supports persistent multi-select deletion. Since 3.0.4, dummies automatically switch to Spectator while a real player is looking at a bed during a sleep-eligible night/thunderstorm or is already asleep, so vanilla sleep detection ignores them and completes the night itself; they return to Survival when nobody is preparing to sleep or asleep. Gamerules, time and weather are never modified by the add-on. Since 3.0.3, the Chunk Dummy Viewer item is triggered by a non-food custom item component instead of food, so right-clicking it no longer plays an eating animation.
+A **Minecraft Bedrock Edition** behavior pack + resource pack adding a craftable **Chunk Dummy** and **Chunk Dummy Viewer**. In 3.x the dummy **is the official `SimulatedPlayer` itself**: right-clicking the item directly creates a `minecraft:player` actor—no armor stand. The script maintains an invisible 9×9 ticking area so the chunk keeps ticking after human players leave; the simulated player supplies genuine player presence and vanilla natural-spawn rules apply. The viewer can teleport the sender to a chosen dummy and supports persistent multi-select deletion. Since 3.0.4, dummies automatically switch to Spectator while a real player is looking at a bed during a sleep-eligible night/thunderstorm or is already asleep, so vanilla sleep detection ignores them and completes the night itself; they return to Survival when nobody is preparing to sleep or asleep. Gamerules, time and weather are never modified by the add-on. 3.0.5 keeps that behaviour unchanged while reducing detection cost: the bed raycast is polled every 2 ticks while idle and every tick once a player is looking at a bed; thunder weather is cached for 20 ticks; and the player list is fetched once per tick and indexed by name instead of being scanned again for every dummy. Since 3.0.3, the Chunk Dummy Viewer item is triggered by a non-food custom item component instead of food, so right-clicking it no longer plays an eating animation.
 
-- Current release: **3.0.4**
+- Current release: **3.0.5**
 - Developed/tested on Minecraft for Windows Bedrock **1.26.71**
 - Minimum engine: `min_engine_version = [1,26,70]`
 - Dependencies: `@minecraft/server 2.13.0-beta`, `@minecraft/server-ui 2.5.0-beta`, `@minecraft/server-gametest 1.0.0-beta`
 - **The world must enable the Beta APIs experiment** and will show an Experimental badge
-- Release: [dist/ChunkDummy-3.0.4.mcaddon](dist/ChunkDummy-3.0.4.mcaddon), 25,462 bytes, SHA-256 `477fa351dc202c7e2c9c17adbec7e6a5561649896327fa1e4045080f57e3e6f3`
+- Release: [dist/ChunkDummy-3.0.5.mcaddon](dist/ChunkDummy-3.0.5.mcaddon), 26,007 bytes, SHA-256 `ceb44f749a7c50394a41d74bab562b54cfbd36feb836675de5f82d7c27186bbd`
 - Iteration record: [dist/ChunkDummy-3.0.1.mcaddon](dist/ChunkDummy-3.0.1.mcaddon) is the first script-compensation attempt, superseded by 3.0.2. It is kept only for design-history reference and is not recommended for installation.
 - Release package is `DEBUG=false`; diagnostic output exists only in test copies
 
@@ -17,10 +17,10 @@ A **Minecraft Bedrock Edition** behavior pack + resource pack adding a craftable
 
 ## Quick Download and Install
 
-**[Download ChunkDummy 3.0.4 (.mcaddon)](https://github.com/Lswn/ChunkDummy/releases/download/v3.0.4/ChunkDummy-3.0.4.mcaddon)** · [All releases](https://github.com/Lswn/ChunkDummy/releases)
+**[Download ChunkDummy 3.0.5 (.mcaddon)](https://github.com/Lswn/ChunkDummy/releases/download/v3.0.5/ChunkDummy-3.0.5.mcaddon)** · [All releases](https://github.com/Lswn/ChunkDummy/releases)
 
 1. Download the `.mcaddon` and open it with Minecraft to import it; the file contains both the behavior pack and the resource pack.
-2. In your world, open Settings → Experiments and enable **Beta APIs** (the world will show an Experimental badge). Back up existing worlds first; old 1.x/2.x worlds migrate automatically the first time they load with 3.0.4.
+2. In your world, open Settings → Experiments and enable **Beta APIs** (the world will show an Experimental badge). Back up existing worlds first; old 1.x/2.x worlds migrate automatically the first time they load with 3.0.5.
 3. On the same settings page, activate both the ChunkDummy behavior pack and resource pack (the resource pack must be in the Active column), then fully exit and reopen the game.
 4. Requires Minecraft Bedrock 1.26.70+; tested on Windows 1.26.71. See [Installation](#installation) for details.
 
@@ -92,29 +92,54 @@ Deleting one dummy removes its `SimulatedPlayer`, backing ticking area and regis
 
 | Pack | Type | Header UUID | Version | Role |
 |---|---|---|---|---|
-| ChunkDummy_BP | behavior pack | `a36ced4d-6e7b-45b6-a870-7439b80911bb` | `[3,0,4]` | items, recipes, dummy/area lifecycle, migration, viewer and its non-food custom component, pre-sleep Spectator switch |
-| ChunkDummy_RP | resource pack | `30336922-2bb2-40f4-949e-8456000ddbca` | `[3,0,4]` | icons, names, appearance resources |
+| ChunkDummy_BP | behavior pack | `a36ced4d-6e7b-45b6-a870-7439b80911bb` | `[3,0,5]` | items, recipes, dummy/area lifecycle, migration, viewer and its non-food custom component, pre-sleep Spectator switch, sleep-detection performance optimization |
+| ChunkDummy_RP | resource pack | `30336922-2bb2-40f4-949e-8456000ddbca` | `[3,0,5]` | icons, names, appearance resources |
 
-Other UUIDs: BP data `b81ae40d-5bd1-48a3-83ab-a0f794386f94`, BP script `685dfb5b-7074-40c0-ab86-5052fd402caa`, RP resources `0a650c01-35db-46a2-83c9-5ea426943521`. BP depends on `@minecraft/server 2.13.0-beta`, `@minecraft/server-ui 2.5.0-beta`, `@minecraft/server-gametest 1.0.0-beta` and RP `[3,0,4]`.
+Other UUIDs: BP data `b81ae40d-5bd1-48a3-83ab-a0f794386f94`, BP script `685dfb5b-7074-40c0-ab86-5052fd402caa`, RP resources `0a650c01-35db-46a2-83c9-5ea426943521`. BP depends on `@minecraft/server 2.13.0-beta`, `@minecraft/server-ui 2.5.0-beta`, `@minecraft/server-gametest 1.0.0-beta` and RP `[3,0,5]`.
 
 ### Windows local/LAN
 
-Back up and fully exit Minecraft. Import [dist/ChunkDummy-3.0.4.mcaddon](dist/ChunkDummy-3.0.4.mcaddon), enable **both** BP and RP in world settings, enable **Beta APIs** under Experiments, fully restart and open the world. If RP stays only under My Packs instead of Active, names/icons are missing or raw.
+Back up and fully exit Minecraft. Import [dist/ChunkDummy-3.0.5.mcaddon](dist/ChunkDummy-3.0.5.mcaddon), enable **both** BP and RP in world settings, enable **Beta APIs** under Experiments, fully restart and open the world. If RP stays only under My Packs instead of Active, names/icons are missing or raw.
 
-Old 1.x/2.x worlds can install 3.0.4 and upgrade: first load migrates the old registry, removes old dummy armor stands and creates simulated players/backing areas at the same positions. New and old packs share UUIDs and cannot be active simultaneously; back up first.
+Old 1.x/2.x worlds can install 3.0.5 and upgrade: first load migrates the old registry, removes old dummy armor stands and creates simulated players/backing areas at the same positions. New and old packs share UUIDs and cannot be active simultaneously; back up first.
 
 ### BDS/hosted server
 
 Stop and back up; put `BP` under `behavior_packs/chunkdummy_bp/` and `RP` under `resource_packs/chunkdummy_rp/`. Keep unrelated packs and include in world lists:
 
 ```json
-{"pack_id":"a36ced4d-6e7b-45b6-a870-7439b80911bb","version":[3,0,4]}
-{"pack_id":"30336922-2bb2-40f4-949e-8456000ddbca","version":[3,0,4]}
+{"pack_id":"a36ced4d-6e7b-45b6-a870-7439b80911bb","version":[3,0,5]}
+{"pack_id":"30336922-2bb2-40f4-949e-8456000ddbca","version":[3,0,5]}
 ```
 
 The server must enable/support the matching Beta experiments and `SimulatedPlayer` GameTest API; otherwise 3.x cannot run. Only world/server installation is needed for multiplayer. Ordinary crafting/interaction permission suffices; no OP or custom commands.
 
 ## 3.x Version Notes and Verification
+
+### 3.0.5 — Sleep-detection performance optimization (behaviour unchanged, re-verified in-game)
+
+**Goal:** Keep 3.0.4's in-game-verified pre-switch behaviour unchanged while removing idle checks and repeated lookups. There are at most six dummies, and sleep handling is only relevant when a real player is asleep or in a night/Thunder sleep window; normal daytime idling now does almost no extra work.
+
+**Implemented in 3.0.5:**
+
+- A real player's `isSleeping === true` is still checked every tick. As soon as any real player is asleep, dummies are excluded directly and no bed raycast is needed.
+- During a night/Thunder sleep window, the 5-block bed raycast that checks whether a real player is looking at a bed is polled every 2 ticks (10 Hz) while nobody is looking. Once a player is detected looking at a bed, it is tracked every tick, so looking away restores `Survival` on the next tick. Worst-case pre-switch delay is up to one additional tick (about 50 ms).
+- Thunder weather is checked and cached every 20 ticks. At night the time alone opens the window; during the day, the cached thunder state decides sleep eligibility.
+- When dummies exist, `world.getAllPlayers()` is called once per tick and reused between sleep detection and dummy mode sync. Sync builds a name → registered `SimulatedPlayer` map in one pass instead of calling `findSimulatedPlayer()` for every dummy over all players, reducing O(dummies × players) to O(players + dummies).
+- `setGameMode` is called only when a dummy's current mode differs from the target; normal idle or looking elsewhere causes no repeated mode writes.
+- Still no `setTimeOfDay`, `setWeather`, `playersSleepingPercentage` or other gamerule changes; the release remains `DEBUG=false`.
+
+**Mock tests:** New assertions pass: five idle night ticks make only 2–3 bed raycast calls (polling reduced); `getAllPlayers` is called once per tick; looking at a bed triggers `Spectator` within 2 ticks; once tracked, looking away restores `Survival` on the next tick. All existing tests also pass: night/day/Thunder bed looking, falling asleep/waking restoration, multiplayer, error tolerance, no dummies, viewer custom component and item JSON. The final `main.js` extracted from the release package was used for the rerun.
+
+**In-game verification (Windows 1.26.71, real commands/keys, final release code):**
+
+- Night, white bed placed and looked at: real player `realSleeping=false`, all three dummies pre-switched `Survival:22639 -> Spectator:13214` (`tick:value:time`).
+- Looked away while still night and awake: all three dummies went `Spectator:13214 -> Survival:13553`, restored on the next tick after looking away.
+- Looked at the bed again and pressed use: the screen showed “Sleep through the night”; about 5 seconds later it became day and the player woke, day counter **174→175**.
+- Report after waking: no real player was asleep, and all three dummies ended at `Survival:0`.
+- As in 3.0.4, time, weather and gamerules were not modified; the add-on did not complete sleep itself. The optimization only reduced detection and lookup frequency.
+
+**Verification note:** Screenshots and the full record are in the 3.0.5 section of `ChunkDummy-verification/sleep-live/LIVE_TEST_REPORT.md` and in `ChunkDummy-verification/sleep-live/screenshots-3.0.5/`.
 
 ### 3.0.4 — Fix the sleep Spectator-switch timing (found and verified in-game)
 
@@ -233,6 +258,7 @@ ChunkDummy/
 ├── dist/ChunkDummy-3.0.1.mcaddon (superseded first attempt, kept for history)
 ├── dist/ChunkDummy-3.0.2.mcaddon
 ├── dist/ChunkDummy-3.0.4.mcaddon
+├── dist/ChunkDummy-3.0.5.mcaddon
 ├── docs/old/Old_Version_<version>.md / .en.md
 ├── legacy/ChunkDummy-1.x-source.zip
 ├── legacy/ChunkDummy-2.x-source.zip
@@ -257,7 +283,7 @@ ChunkDummy/
 - `createDummy`: validate → evict oldest at six → allocate `CD_<n>`/unique area id → create81-chunk backing area → direct `spawnSimulatedPlayer` → consume item → register. Failures clean newly created objects.
 - `initializeDummies`: load new registry; migrate old `anchors_v1` only if absent; restore areas and simplayers; remove orphan tagged simplayers without records.
 - `reconcileDummies` every20 ticks: heal missing/incomplete areas asynchronously; recreate missing simplayer by name without deleting the record.
-- `syncDummySleepExclusion` every tick: when a real player is asleep, or is looking at a bed during a night/Thunder sleep-eligible window, all registered dummies are set to `GameMode.Spectator`; when nobody is sleeping or preparing to sleep they are restored to `GameMode.Survival`. Time, weather and gamerules are untouched.
+- `syncDummySleepExclusion` every tick: when a real player is asleep, or is looking at a bed during a night/Thunder sleep-eligible window, all registered dummies are set to `GameMode.Spectator`; when nobody is sleeping or preparing to sleep they are restored to `GameMode.Survival`. Time, weather and gamerules are untouched. In 3.0.5, one player-list fetch per tick is reused: `isSleeping` is still checked every tick; the bed raycast runs every 2 ticks while idle and every tick when a bed look is detected; thunder is cached for 20 ticks; dummy sync uses a map built in one pass, and only calls `setGameMode` when a dummy's mode differs.
 - `registerViewerItemComponent`: registers the `chunkdummy:viewer_use` custom item component during startup; `onUse`/`onUseOn` open the viewer. The viewer JSON no longer uses food or an eating animation.
 - `deleteDummy`: remove simplayer, ticking area and record; shared by viewer deletion and cap eviction.
 - Viewer: `ActionFormData` normal/teleport lists; `ModalFormData` delete toggles. Teleport prefers adjacent standable cells then exact fallback. Available to ordinary players, no OP.
@@ -267,12 +293,12 @@ ChunkDummy/
 
 - `SimulatedPlayer`, related modules and GameTest API are **Beta**; worlds show Experimental and future game updates may change behavior. Requires the tested1.26.71/Beta API baseline; revalidate on other versions.
 - The simulated player is a genuine in-game player actor and may affect player count, mob caps, targeting and other real-player rules. It is not a separate network account/client and cannot advance a stopped world. Leaderboards, all mob AI and other side effects were not individually accepted.
-- The 3.0.4 sleep exclusion relies on vanilla ignoring spectators in the sleep ratio: while a real player is looking at a bed at night/Thunder (preparing to sleep) or asleep, all dummies become Spectators and stop triggering nearby natural spawning / preventing despawns; they return to Survival when the player looks away or all real sleepers wake. Single-player nights skip after the normal short sleep animation, but in multiplayer dummies can stay Spectator for as long as someone remains in bed while others stay awake. Bed interaction assumes the player's view is aimed at the bed block; an unusual input path that enters bed without ever looking at it could miss the pre-switch.
+- The 3.0.5 sleep exclusion (retaining 3.0.4's pre-switch logic) relies on vanilla ignoring spectators in the sleep ratio: while a real player is looking at a bed at night/Thunder (preparing to sleep) or asleep, all dummies become Spectators and stop triggering nearby natural spawning / preventing despawns; they return to Survival when the player looks away or all real sleepers wake. Single-player nights skip after the normal short sleep animation, but in multiplayer dummies can stay Spectator for as long as someone remains in bed while others stay awake. Bed interaction assumes the player's view is aimed at the bed block during night/Thunder; the bed raycast polls every 2 ticks while idle, so pre-switch can be up to about 1 tick late. An unusual input path that enters bed without ever looking at it could miss the pre-switch.
 - Survival simplayers may be attacked/die; reconciliation recreates them while record/area exist. Delete dummies through the viewer, not `/kill`.
 - This client did not keep remote chunks loaded with the simplayer alone; the invisible backing ticking area remains necessary. Area without player loads but lacks real presence; player without area may not load/tick the remote chunk.
 - Host exit, OS suspension or server stop halts all scripts/simplayers/areas. Multiplayer requires a running server.
 - Fixed9×9 and manager300 limit: widely disjoint fit about three; nearby overlap retains up to six.
-- Missing RP causes raw/missing names/icons. Old pack versions or mismatched world references can show the red `item.chunkdummy:chunk_dummy` missing icon. Install complete 3.0.2, enable RP as Active and fully restart.
+- Missing RP causes raw/missing names/icons. Old pack versions or mismatched world references can show the red `item.chunkdummy:chunk_dummy` missing icon. Install complete 3.0.5, enable RP as Active and fully restart.
 - Migration removes old dummy armor stands and substitutes simplayers; keep a world backup. Old versions include the rejected scripted witch compensation and should not be used as current.
 - Item artwork remains the old pixel art and does not imply an armor-stand entity is placed.
 
@@ -282,11 +308,11 @@ This project is licensed under the [MIT License](LICENSE). You are free to use, 
 
 ## FAQ
 
-**Right-click does nothing or the item is a red missing icon?** Confirm BP/RP are 3.0.4, RP is Active, Beta APIs is enabled and restart fully. Old `[1,6,0]/[1,8,0]/[2,0,*]` references mismatch the new packs.
+**Right-click does nothing or the item is a red missing icon?** Confirm BP/RP are 3.0.5, RP is Active, Beta APIs is enabled and restart fully. Old `[1,6,0]/[1,8,0]/[2,0,*]` references mismatch the new packs.
 
 **Why does the viewer no longer show an eating animation on right-click?** Since 3.0.3 the viewer no longer uses `minecraft:food` or `use_animation: "eat"`. It is triggered by the `chunkdummy:viewer_use` custom item component via `onUse`/`onUseOn`, so the eating animation is not played. See the 3.0.3 notes above.
 
-**Why can players skip the night normally even though dummies never sleep?** Since 3.0.4, while a real player is looking at a bed at night/Thunder (preparing to sleep) or is asleep, the script temporarily switches dummies to Spectator so vanilla's non-spectator sleep check ignores them. Vanilla performs the night skip, weather clearing and waking itself. Dummies return to Survival when the player looks away or all real sleepers wake. Dummies do not provide spawning player presence during that Spectator window. If the game still says “N more players must sleep”, confirm you are on 3.0.4 and aiming at the bed.
+**Why can players skip the night normally even though dummies never sleep?** Since 3.0.4, while a real player is looking at a bed at night/Thunder (preparing to sleep) or is asleep, the script switches dummies to Spectator so vanilla's non-spectator sleep check ignores them. Vanilla performs the night skip, weather clearing and waking itself. Dummies return to Survival when the player looks away or all real sleepers wake. Dummies do not provide spawning player presence during that Spectator window. 3.0.5 only reduces detection frequency: pre-switching requires looking at a bed during night/Thunder, the idle bed raycast runs every 2 ticks and is then tracked every tick. If the game still says “N more players must sleep”, confirm you are on 3.0.5, looking at the bed during night/Thunder, and have allowed at least one tick for the pre-switch.
 
 **Simplayer appears but a distant farm does not run?** In DEBUG test builds inspect `chunkLoaded/areaFull`. Verify actual player-proximity behavior yourself; release exposes no diagnostics. Ensure world/server is running and version supports Beta APIs; no stable replacement exists if the simplayer API is unavailable.
 
