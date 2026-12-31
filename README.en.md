@@ -17,7 +17,7 @@ A **Minecraft Bedrock Edition** behavior pack + resource pack adding a craftable
 
 ## Quick Download and Install
 
-**[Download ChunkDummy 3.0.2 (.mcaddon)](dist/ChunkDummy-3.0.2.mcaddon)** · [All releases](https://github.com/Lswn/ChunkDummy/releases)
+**[Download ChunkDummy 3.0.2 (.mcaddon)](https://github.com/Lswn/ChunkDummy/releases/download/v3.0.2/ChunkDummy-3.0.2.mcaddon)** · [All releases](https://github.com/Lswn/ChunkDummy/releases)
 
 1. Download the `.mcaddon` and open it with Minecraft to import it; the file contains both the behavior pack and the resource pack.
 2. In your world, open Settings → Experiments and enable **Beta APIs** (the world will show an Experimental badge). Back up existing worlds first; old 1.x/2.x worlds migrate automatically the first time they load with 3.0.2.

@@ -17,7 +17,7 @@
 
 ## 玩家快速下载与安装
 
-**[下载 ChunkDummy 3.0.2（.mcaddon）](dist/ChunkDummy-3.0.2.mcaddon)** · [查看 Releases](https://github.com/Lswn/ChunkDummy/releases)
+**[下载 ChunkDummy 3.0.2（.mcaddon）](https://github.com/Lswn/ChunkDummy/releases/download/v3.0.2/ChunkDummy-3.0.2.mcaddon)** · [查看 Releases](https://github.com/Lswn/ChunkDummy/releases)
 
 1. 下载 `.mcaddon`，用 Minecraft 打开并导入；这个文件同时包含行为包和资源包。
 2. 进入世界设置 → 实验，开启 **Beta APIs**（世界会显示“实验”标记）。已有世界建议先备份；旧 1.x/2.x 世界安装 3.0.2 后首次进入会自动迁移。
