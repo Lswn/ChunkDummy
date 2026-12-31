@@ -3,6 +3,8 @@ import {
   EntityComponentTypes,
   GameMode,
   system,
+  TimeOfDay,
+  WeatherType,
   world
 } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
@@ -37,6 +39,7 @@ let restored = false;
 const pendingPlacements = new Set();
 const viewerBusy = new Set();
 const areaHealing = new Set();
+let sleepSkipLatched = false;
 
 let lifecycle = Promise.resolve();
 let debugWitchSpawns = 0;
@@ -46,6 +49,7 @@ let debugSimDirectSpawns = 0;
 let debugSimFallbackSpawns = 0;
 let debugSimFailures = 0;
 let debugSimRemovals = 0;
+let debugSleepSkips = 0;
 
 function enqueue(task) {
   const run = lifecycle.then(task, task);
@@ -207,6 +211,105 @@ function persistDummies() {
     hasNewStore = true;
   } catch (error) {
     console.warn(`[ChunkDummy] Could not persist simulated-player dummies: ${error}`);
+  }
+}
+
+function isOwnedSimulatedPlayer(player) {
+  try {
+    if (player instanceof SimulatedPlayer) return true;
+  } catch {
+    // Older or restricted runtimes: fall back to the ownership tag.
+  }
+  try {
+    return player.hasTag(SIM_TAG) === true;
+  } catch {
+    return false;
+  }
+}
+
+function countRealOverworldSleepers() {
+  let realCount = 0;
+  let sleepingReal = 0;
+  try {
+    for (const player of world.getAllPlayers()) {
+      try {
+        if (!player || player.isValid === false || player.typeId !== "minecraft:player") continue;
+        // Simulated players are real Player entities that never enter a bed.
+        // They are excluded here so sleep completion follows only real players.
+        if (isOwnedSimulatedPlayer(player)) continue;
+        if (normalizeDimension(player.dimension.id) !== "overworld") continue;
+        let mode;
+        try {
+          mode = player.getGameMode();
+        } catch {
+          mode = undefined;
+        }
+        if (mode === GameMode.Spectator) continue;
+        try {
+          const health = player.getComponent(EntityComponentTypes.Health);
+          if (health && typeof health.currentValue === "number" && health.currentValue <= 0) continue;
+        } catch {
+          // Unknown health is treated as alive.
+        }
+        realCount++;
+        if (player.isSleeping === true) sleepingReal++;
+      } catch {
+        // Skip a handle that became invalid mid-iteration.
+      }
+    }
+  } catch (error) {
+    console.warn(`[ChunkDummy] Could not enumerate sleeping players: ${error}`);
+  }
+  return { realCount, sleepingReal };
+}
+
+function sleepRuleSatisfied(realCount, sleepingReal, percentage) {
+  if (realCount <= 0 || sleepingReal <= 0) return false;
+  if (percentage > 100) return false;
+  if (percentage <= 0) return true;
+  return sleepingReal * 100 >= realCount * percentage;
+}
+
+function compensateDummySleep() {
+  loadDummies();
+  if (dummies.size === 0) {
+    sleepSkipLatched = false;
+    return;
+  }
+  const { realCount, sleepingReal } = countRealOverworldSleepers();
+  if (realCount <= 0 || sleepingReal <= 0) {
+    sleepSkipLatched = false;
+    return;
+  }
+  // One completion per sleep session: wait until everyone has woken up again
+  // before re-arming, so the daytime polls cannot keep resetting time/weather.
+  if (sleepSkipLatched) return;
+
+  let percentage = 100;
+  try {
+    const configured = world.gameRules?.playersSleepingPercentage;
+    if (typeof configured === "number" && Number.isFinite(configured)) percentage = configured;
+  } catch {
+    // Fall back to vanilla's default when the rule is unavailable.
+  }
+  if (!sleepRuleSatisfied(realCount, sleepingReal, percentage)) return;
+
+  // Simulated players cannot be put to sleep through the Script API; they are
+  // awake Player entities and would otherwise block night skipping forever.
+  // Once the real Overworld players satisfy the world's sleep rule on their own,
+  // finish that sleep for them, exactly as if the simulated players were ignored.
+  sleepSkipLatched = true;
+  try {
+    world.setTimeOfDay(TimeOfDay.Day);
+    try {
+      world.getDimension("overworld").setWeather(WeatherType.Clear);
+    } catch (error) {
+      console.warn(`[ChunkDummy] Could not clear weather while completing sleep: ${error}`);
+    }
+    debugSleepSkips++;
+  } catch (error) {
+    sleepSkipLatched = false;
+    console.warn(`[ChunkDummy] Could not advance time while completing sleep: ${error}`);
   }
 }
 
@@ -1101,6 +1204,14 @@ function registerGameplayEvents() {
       console.warn(`[ChunkDummy] Simulated-player reconciliation failed: ${error}`);
     }
   }, 20);
+
+  system.runInterval(() => {
+    try {
+      compensateDummySleep();
+    } catch (error) {
+      console.warn(`[ChunkDummy] Sleep compensation failed: ${error}`);
+    }
+  }, 5);
 }
 
 function registerDebug() {
@@ -1128,7 +1239,7 @@ function registerDebug() {
         loadDummies();
         persistSimulatedReality();
         const live = getOwnedSimulatedPlayers();
-        msg(player, `§b[debug] dummies=${dummies.size} max=${MAX_ACTIVE_DUMMIES} restored=${restored} next=${nextSequence} sims=${live.length} simSpawns=${debugSimSpawns} direct=${debugSimDirectSpawns} fallback=${debugSimFallbackSpawns} simFailures=${debugSimFailures} simRemovals=${debugSimRemovals} witchSpawns=${debugWitchSpawns} last=${debugWitchLast}`);
+        msg(player, `§b[debug] dummies=${dummies.size} max=${MAX_ACTIVE_DUMMIES} restored=${restored} next=${nextSequence} sims=${live.length} simSpawns=${debugSimSpawns} direct=${debugSimDirectSpawns} fallback=${debugSimFallbackSpawns} simFailures=${debugSimFailures} simRemovals=${debugSimRemovals} witchSpawns=${debugWitchSpawns} last=${debugWitchLast} sleepSkips=${debugSleepSkips}`);
         for (const record of dummies.values()) {
           const simulated = findSimulatedPlayer(record);
           let at = { x: record.x, y: record.y, z: record.z };
@@ -1153,7 +1264,7 @@ function registerDebug() {
           }
         }
         try {
-          msg(player, `§b[debug] real player ${normalizeDimension(player.dimension.id)} @${player.location.x.toFixed(1)},${player.location.y.toFixed(1)},${player.location.z.toFixed(1)}`);
+          msg(player, `§b[debug] real player ${normalizeDimension(player.dimension.id)} @${player.location.x.toFixed(1)},${player.location.y.toFixed(1)},${player.location.z.toFixed(1)} sleeping=${player.isSleeping === true}`);
         } catch {
           // Ignore.
         }

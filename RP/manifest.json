@@ -11,14 +11,14 @@
     "name": "ChunkDummy 区块假人·资源包",
     "description": "区块假人与区块假人查看器的物品图标、名称与外观资源。",
     "uuid": "30336922-2bb2-40f4-949e-8456000ddbca",
-    "version": [3, 0, 0],
+    "version": [3, 0, 1],
     "min_engine_version": [1, 26, 70]
   },
   "modules": [
     {
       "type": "resources",
       "uuid": "0a650c01-35db-46a2-83c9-5ea426943521",
-      "version": [3, 0, 0]
+      "version": [3, 0, 1]
     }
   ]
 }
