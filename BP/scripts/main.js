@@ -3,6 +3,7 @@ import {
   EntityComponentTypes,
   GameMode,
   system,
+  WeatherType,
   world
 } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
@@ -24,6 +25,25 @@ const LEGACY_SPOTS_KEY = "chunkdummy:witch_spots_v1";
 const WITCH_ID = "minecraft:witch";
 const SIM_TAG = "chunkdummy_simplayer";
 const SIM_NAME_TAG = "§b区块假人§r·模拟玩家";
+const BED_TYPE_IDS = new Set([
+  "minecraft:bed",
+  "minecraft:white_bed",
+  "minecraft:orange_bed",
+  "minecraft:magenta_bed",
+  "minecraft:light_blue_bed",
+  "minecraft:yellow_bed",
+  "minecraft:lime_bed",
+  "minecraft:pink_bed",
+  "minecraft:gray_bed",
+  "minecraft:light_gray_bed",
+  "minecraft:cyan_bed",
+  "minecraft:purple_bed",
+  "minecraft:blue_bed",
+  "minecraft:brown_bed",
+  "minecraft:green_bed",
+  "minecraft:red_bed",
+  "minecraft:black_bed"
+]);
 const PREFIX = "§6[区块假人]§r ";
 const MAX_ACTIVE_DUMMIES = 6;
 const RADIUS_CHUNKS = 4;
@@ -225,13 +245,49 @@ function isOwnedSimulatedPlayer(player) {
   }
 }
 
-function anyRealPlayerSleeping() {
+function isSleepWindowOpen() {
+  try {
+    const time = world.getTimeOfDay();
+    if (time >= 12541 && time <= 23459) return true;
+  } catch {
+    // Fall through to the thunder check.
+  }
+  try {
+    if (world.getDimension("overworld").getWeather() === WeatherType.Thunder) return true;
+  } catch {
+    // Weather is optional information.
+  }
+  return false;
+}
+
+function isRealPlayerLookingAtBed(player) {
+  try {
+    const hit = player.getBlockFromViewDirection({
+      maxDistance: 5,
+      includeLiquidBlocks: false,
+      includePassableBlocks: false
+    });
+    const typeId = hit?.block?.typeId;
+    return typeof typeId === "string" && BED_TYPE_IDS.has(typeId);
+  } catch {
+    return false;
+  }
+}
+
+function shouldExcludeDummiesFromSleep() {
+  const sleepWindow = isSleepWindowOpen();
   try {
     for (const player of world.getAllPlayers()) {
       try {
         if (!player || player.isValid === false || player.typeId !== "minecraft:player") continue;
         if (isOwnedSimulatedPlayer(player)) continue;
         if (player.isSleeping === true) return true;
+        // Bedrock fixes its sleep participant count when a player gets into
+        // bed; switching dummies after isSleeping becomes true does not make
+        // the engine recalculate. Pre-exclude them once a real player is
+        // looking at a bed during a sleep-eligible time, so the native check
+        // sees only real players at the moment they actually lie down.
+        if (sleepWindow && isRealPlayerLookingAtBed(player)) return true;
       } catch {
         // Skip a handle that became invalid mid-iteration.
       }
@@ -246,10 +302,11 @@ function syncDummySleepExclusion() {
   loadDummies();
   if (dummies.size === 0) return;
   // Vanilla's sleep check counts every non-spectator player. While any real
-  // player is in bed, put the dummies into Spectator so the engine ignores
-  // them and performs its own unmodified night-skip calculation. Once nobody
-  // is sleeping, return them to Survival for normal player-presence behavior.
-  const targetMode = anyRealPlayerSleeping() ? GameMode.Spectator : GameMode.Survival;
+  // player is in bed (or is about to get into one), put the dummies into
+  // Spectator so the engine ignores them and performs its own unmodified
+  // night-skip calculation. Once nobody is sleeping or preparing to sleep,
+  // return them to Survival for normal player-presence behavior.
+  const targetMode = shouldExcludeDummiesFromSleep() ? GameMode.Spectator : GameMode.Survival;
   for (const record of dummies.values()) {
     const simulated = findSimulatedPlayer(record);
     if (!simulated) continue;
